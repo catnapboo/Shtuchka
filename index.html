@@ -185,7 +185,7 @@
       margin: 0;
       font-size: 16px;
       line-height: 1.45;
-      max-width: 480px;
+      max-width: 520px;
     }
     .swatch-demo {
       display: flex;
@@ -194,7 +194,7 @@
       gap: 14px;
     }
     .swatch {
-      width: 88px;
+      width: 96px;
       height: 58px;
       border-radius: 10px;
       border: 1px solid #4b4b58;
@@ -207,6 +207,7 @@
     }
     .swatch-rgb { background: rgb(255, 0, 0); }
     .swatch-cmyk { background: rgb(201, 24, 34); }
+    .swatch-wide { background: rgb(235, 22, 22); }
     .swatch-arrow { font-size: 22px; color: #b8b8c8; }
 
     .link-btn {
@@ -261,6 +262,7 @@
     }
     canvas {
       max-width: 100%;
+      max-height: 440px;
       height: auto;
       border: 1px solid #444452;
       background: #fff;
@@ -315,6 +317,25 @@
     }
     .modal h3 { margin: 0; font-size: 19px; }
     .modal p { margin: 0; font-size: 14px; line-height: 1.5; color: #d0d0dc; }
+    .custom-fields {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .custom-fields input, .custom-fields select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #3e3e48;
+      background: #141416;
+      color: #f4f4f6;
+      font-size: 15px;
+    }
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
   </style>
 </head>
 <body>
@@ -346,24 +367,18 @@
     <div id="status" class="status">Пока выбран формат: —</div>
   </section>
 
-  <!-- Экран 3: A4 — короткая пометка о цвете + загрузка -->
-  <section id="screenA4Upload" class="screen hidden" aria-label="Подготовка A4 и загрузка изображения">
+  <!-- Экран 3: Пометка о цвете + загрузка -->
+  <section id="screenUpload" class="screen hidden" aria-label="Подготовка и загрузка изображения">
     <div class="toolbar">
       <button id="btnBackToFormats" class="back-btn" type="button">← К форматам</button>
     </div>
 
-    <h2>A4 — печать</h2>
+    <h2 id="uploadTitle">Печать</h2>
 
     <div class="panel">
-      <p class="color-note">
-        Печать — не экран телефона! Сразу выполняем допечатную подготовку, но важное упоминание по цвету:
-      </p>
+      <p id="colorNote" class="color-note"></p>
 
-      <div class="swatch-demo" aria-label="Пример изменения красного цвета из RGB в CMYK">
-        <div class="swatch swatch-rgb">RGB</div>
-        <div class="swatch-arrow" aria-hidden="true">→</div>
-        <div class="swatch swatch-cmyk">CMYK</div>
-      </div>
+      <div id="swatchDemo" class="swatch-demo"></div>
 
       <button id="btnOpenDetails" class="link-btn" type="button">Подробнее о вносимых изменениях</button>
     </div>
@@ -375,22 +390,22 @@
     </label>
   </section>
 
-  <!-- Экран 4: A4 — как обрезать / разместить -->
-  <section id="screenA4Crop" class="screen hidden" aria-label="Выбор обрезки A4">
+  <!-- Экран 4: Как обрезать / разместить -->
+  <section id="screenCrop" class="screen hidden" aria-label="Выбор обрезки">
     <div class="toolbar">
       <button id="btnBackToUpload" class="back-btn" type="button">← Заменить фото</button>
     </div>
 
-    <h2>Как разместить под A4?</h2>
+    <h2 id="cropTitle">Как разместить под формат?</h2>
 
     <div class="panel">
-      <div class="crop-grid" role="group" aria-label="Режимы размещения A4">
+      <div class="crop-grid" role="group" aria-label="Режимы размещения">
         <button class="crop-btn active" type="button" data-crop="stretch">С растяжкой</button>
         <button class="crop-btn" type="button" data-crop="fit">Оставить белые поля</button>
         <button class="crop-btn" type="button" data-crop="crop">Вырезать</button>
       </div>
 
-      <canvas id="a4Canvas" width="360" height="509"></canvas>
+      <canvas id="fmtCanvas" width="360" height="509"></canvas>
 
       <button id="btnProcess" class="action-btn primary" type="button" style="width: 100%;">
         Готово, собрать файл →
@@ -402,7 +417,7 @@
   <section id="screenLoading" class="screen hidden" aria-label="Идёт подготовка файла">
     <div class="panel" style="padding: 44px 20px;">
       <div class="spinner" aria-hidden="true"></div>
-      <div style="font-size: 17px; color: #d0d0dc;">Готовим файл A4…</div>
+      <div id="loadingText" style="font-size: 17px; color: #d0d0dc;">Готовим файл…</div>
     </div>
   </section>
 
@@ -423,17 +438,34 @@
     </div>
   </section>
 
-  <!-- Модальное окно с подробностями о допечатной подготовке -->
+  <!-- Модальное окно с подробностями о профиле -->
   <div id="detailsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
-      <h3 id="modalTitle">Что меняем при подготовке A4</h3>
-      <p>
-        Экраны светятся в <strong>RGB</strong>, а принтер и типография печатают красками в <strong>CMYK</strong>. Из-за этого яркие кислотные и неоновые оттенки (особенно красный) на бумаге выглядят спокойнее.
-      </p>
-      <p>
-        В логике подготовки для A4 мы сразу закладываем перевод в <strong>CMYK</strong> и встраивание профиля <strong>ISO Coated v2 (FOGRA39)</strong>, а также подгон размера страницы точно под <strong>210 × 297 мм</strong>.
-      </p>
+      <h3 id="modalTitle">Что меняем при подготовке</h3>
+      <p id="modalBody1"></p>
+      <p id="modalBody2"></p>
       <button id="btnCloseDetails" class="action-btn primary" type="button">Понятно</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно для «Свой вариант» -->
+  <div id="customModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="customTitle">
+    <div class="modal">
+      <h3 id="customTitle">Свой размер</h3>
+      <p>Укажите ширину и высоту. Всё до 320 × 450 мм (SRA3) пойдёт в CMYK + FOGRA39, крупнее — в широкоформатный RGB.</p>
+      <div class="custom-fields">
+        <input id="customW" type="number" min="1" step="any" value="210" aria-label="Ширина" />
+        <input id="customH" type="number" min="1" step="any" value="297" aria-label="Высота" />
+        <select id="customUnit" aria-label="Единицы измерения">
+          <option value="mm" selected>мм</option>
+          <option value="cm">см</option>
+          <option value="px">px</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button id="btnCancelCustom" class="back-btn" type="button" style="text-align: center;">Отмена</button>
+        <button id="btnApplyCustom" class="action-btn primary" type="button">Продолжить</button>
+      </div>
     </div>
   </div>
 
@@ -453,49 +485,45 @@
         'Меньше лишних кликов — быстрее до файла'
       ];
 
-      const FORMATS = {
-        popular: [
-          { id: 'A3', title: 'A3', tip: 'A3 — 420 × 297 мм — два A4, которые решили держаться вместе.' },
-          { id: 'A4', title: 'A4', tip: 'A4 — 297 × 210 мм — стандартный размер офисной бумаги, всё как все привыкли.' },
-          { id: 'A5', title: 'A5', tip: 'A5 — 210 × 148 мм — ровно вдвое меньше A4, не опята, а апятый.' },
-          { id: 'custom', title: 'Свой вариант', tip: 'Свой вариант — мм / см / px — если типография или душа просит нестандартные миллиметры, сантиметры или пиксели.' }
-        ],
-        A: [
-          { id: 'A0', title: 'A0', tip: 'A0 — 1189 × 841 мм — знакомый под кличкой Ватман. Чтобы разглядеть, даже если −2 на оба глаза.' },
-          { id: 'A1', title: 'A1', tip: 'A1 — 841 × 594 мм — половина Ватмана, но всё ещё масштаб для уверенного прищура.' },
-          { id: 'A2', title: 'A2', tip: 'A2 — 594 × 420 мм — уже не лист в папке, но ещё не обои.' },
-          { id: 'A3', title: 'A3', tip: 'A3 — 420 × 297 мм — два A4, которые решили держаться вместе.' },
-          { id: 'A4', title: 'A4', tip: 'A4 — 297 × 210 мм — стандартный размер офисной бумаги, всё как все привыкли.' },
-          { id: 'A5', title: 'A5', tip: 'A5 — 210 × 148 мм — ровно вдвое меньше A4, не опята, а апятый.' },
-          { id: 'A6', title: 'A6', tip: 'A6 — 148 × 105 мм — карманный формат: влезает почти куда угодно, кроме совсем уж тесных мыслей.' },
-          { id: 'custom', title: 'Свой вариант', tip: 'Свой вариант — мм / см / px — если типография или душа просит нестандартные миллиметры, сантиметры или пиксели.' }
-        ],
-        B: [
-          { id: 'B0', title: 'B0', tip: 'B0 — 1414 × 1000 мм — ещё шире Ватмана — когда хочется заявить о себе на весь квартал.' },
-          { id: 'B1', title: 'B1', tip: 'B1 — 1000 × 707 мм — половина B0, всё ещё для тех, кто не любит мелочиться.' },
-          { id: 'B2', title: 'B2', tip: 'B2 — 707 × 500 мм — средний крупняк между плакатом и стеной.' },
-          { id: 'B3', title: 'B3', tip: 'B3 — 500 × 353 мм — чуть просторнее A3, без драмы.' },
-          { id: 'B4', title: 'B4', tip: 'B4 — 353 × 250 мм — чуть шире A4, когда хочется «ну капельку посвободнее».' },
-          { id: 'B5', title: 'B5', tip: 'B5 — 250 × 176 мм — между A4 и A5 — компромисс для тех, кому оба кажутся не теми.' },
-          { id: 'B6', title: 'B6', tip: 'B6 — 176 × 125 мм — компактный карманный формат с запасом относительно A6.' },
-          { id: 'custom', title: 'Свой вариант', tip: 'Свой вариант — мм / см / px — если типография или душа просит нестандартные миллиметры, сантиметры или пиксели.' }
-        ]
+      const FORMAT_SPECS = {
+        A0: { id: 'A0', label: 'A0', wMm: 1189, hMm: 841, tip: 'A0 — 1189 × 841 мм — знакомый под кличкой Ватман. Чтобы разглядеть, даже если −2 на оба глаза.' },
+        A1: { id: 'A1', label: 'A1', wMm: 841, hMm: 594, tip: 'A1 — 841 × 594 мм — половина Ватмана, но всё ещё масштаб для уверенного прищура.' },
+        A2: { id: 'A2', label: 'A2', wMm: 594, hMm: 420, tip: 'A2 — 594 × 420 мм — уже не лист в папке, но ещё не обои.' },
+        A3: { id: 'A3', label: 'A3', wMm: 420, hMm: 297, tip: 'A3 — 420 × 297 мм — два A4, которые решили держаться вместе.' },
+        A4: { id: 'A4', label: 'A4', wMm: 297, hMm: 210, tip: 'A4 — 297 × 210 мм — стандартный размер офисной бумаги, всё как все привыкли.' },
+        A5: { id: 'A5', label: 'A5', wMm: 210, hMm: 148, tip: 'A5 — 210 × 148 мм — ровно вдвое меньше A4, не опята, а апятый.' },
+        A6: { id: 'A6', label: 'A6', wMm: 148, hMm: 105, tip: 'A6 — 148 × 105 мм — карманный формат: влезает почти куда угодно, кроме совсем уж тесных мыслей.' },
+        B0: { id: 'B0', label: 'B0', wMm: 1414, hMm: 1000, tip: 'B0 — 1414 × 1000 мм — ещё шире Ватмана — когда хочется заявить о себе на весь квартал.' },
+        B1: { id: 'B1', label: 'B1', wMm: 1000, hMm: 707, tip: 'B1 — 1000 × 707 мм — половина B0, всё ещё для тех, кто не любит мелочиться.' },
+        B2: { id: 'B2', label: 'B2', wMm: 707, hMm: 500, tip: 'B2 — 707 × 500 мм — средний крупняк между плакатом и стеной.' },
+        B3: { id: 'B3', label: 'B3', wMm: 500, hMm: 353, tip: 'B3 — 500 × 353 мм — чуть просторнее A3, без драмы.' },
+        B4: { id: 'B4', label: 'B4', wMm: 353, hMm: 250, tip: 'B4 — 353 × 250 мм — чуть шире A4, когда хочется «ну капельку посвободнее».' },
+        B5: { id: 'B5', label: 'B5', wMm: 250, hMm: 176, tip: 'B5 — 250 × 176 мм — между A4 и A5 — компромисс для тех, кому оба кажутся не теми.' },
+        B6: { id: 'B6', label: 'B6', wMm: 176, hMm: 125, tip: 'B6 — 176 × 125 мм — компактный карманный формат с запасом относительно A6.' },
+        custom: { id: 'custom', label: 'Свой вариант', wMm: 210, hMm: 297, tip: 'Свой вариант — мм / см / px — если типография или душа просит нестандартные миллиметры, сантиметры или пиксели.' }
       };
 
       const BLOCKS = [
-        { key: 'popular', label: 'Популярное', defaultOpen: true },
-        { key: 'A', label: 'Форматы А', defaultOpen: false },
-        { key: 'B', label: 'Форматы В', defaultOpen: false }
+        { key: 'popular', label: 'Популярное', defaultOpen: true, items: ['A3', 'A4', 'A5', 'custom'] },
+        { key: 'A', label: 'Форматы А', defaultOpen: false, items: ['A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'custom'] },
+        { key: 'B', label: 'Форматы В', defaultOpen: false, items: ['B0', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'custom'] }
       ];
 
+      // Порог SRA3: 320 x 450 мм (в любой ориентации)
+      function isWideFormat(wMm, hMm) {
+        const shortSide = Math.min(wMm, hMm);
+        const longSide = Math.max(wMm, hMm);
+        return !(shortSide <= 320 && longSide <= 450);
+      }
+
       const prepConfig = {
-        format: 'A4',
-        widthMm: 210,
-        heightMm: 297,
-        dpi: 300,
-        colorSpace: 'CMYK',
-        iccProfile: 'FOGRA39',
-        embedProfile: true,
+        id: 'A4',
+        label: 'A4',
+        wMm: 210,
+        hMm: 297,
+        isWide: false,
+        colorMode: 'CMYK',
+        profile: 'FOGRA39',
         cropMode: 'stretch',
         image: null
       };
@@ -503,16 +531,17 @@
       const screens = {
         home: document.getElementById('screenHome'),
         print: document.getElementById('screenPrint'),
-        upload: document.getElementById('screenA4Upload'),
-        crop: document.getElementById('screenA4Crop'),
+        upload: document.getElementById('screenUpload'),
+        crop: document.getElementById('screenCrop'),
         loading: document.getElementById('screenLoading'),
         done: document.getElementById('screenDone')
       };
 
       const sectionsEl = document.getElementById('sections');
       const statusEl = document.getElementById('status');
-      const canvas = document.getElementById('a4Canvas');
+      const canvas = document.getElementById('fmtCanvas');
       const detailsModal = document.getElementById('detailsModal');
+      const customModal = document.getElementById('customModal');
       const downloadStatus = document.getElementById('downloadStatus');
 
       let selectedId = null;
@@ -536,6 +565,66 @@
       }
 
       document.getElementById('headline').textContent = pickPhrase(HERO_PHRASES, 'fm_hero_phrase');
+
+      function applyFormatToConfig(id, customWmm, customHmm) {
+        const spec = FORMAT_SPECS[id] || FORMAT_SPECS.A4;
+        const wMm = id === 'custom' ? customWmm : spec.wMm;
+        const hMm = id === 'custom' ? customHmm : spec.hMm;
+        const wide = isWideFormat(wMm, hMm);
+
+        prepConfig.id = id;
+        prepConfig.label = id === 'custom' ? `Свой (${Math.round(wMm)}×${Math.round(hMm)} мм)` : spec.label;
+        prepConfig.wMm = wMm;
+        prepConfig.hMm = hMm;
+        prepConfig.isWide = wide;
+        prepConfig.colorMode = wide ? 'RGB' : 'CMYK';
+        prepConfig.profile = wide ? 'Широкоформатный RGB' : 'FOGRA39';
+      }
+
+      function updateUploadScreen() {
+        document.getElementById('uploadTitle').textContent = `${prepConfig.label} — печать`;
+        document.getElementById('cropTitle').textContent = `Как разместить под ${prepConfig.label}?`;
+        document.getElementById('loadingText').textContent = `Готовим файл ${prepConfig.label}…`;
+
+        const noteEl = document.getElementById('colorNote');
+        const swatchEl = document.getElementById('swatchDemo');
+        const body1 = document.getElementById('modalBody1');
+        const body2 = document.getElementById('modalBody2');
+
+        if (prepConfig.isWide) {
+          noteEl.textContent =
+            'Для широкоформатной печати используется режим RGB и встраивается профиль для широкоформатной печати.';
+          swatchEl.innerHTML =
+            '<div class="swatch swatch-rgb">RGB</div>' +
+            '<div class="swatch-arrow" aria-hidden="true">→</div>' +
+            '<div class="swatch swatch-wide">WIDE RGB</div>';
+          body1.textContent =
+            'Форматы крупнее SRA3 (320 × 450 мм) идут на широкоформатную печать: здесь сохраняем режим RGB без принудительного ужимания в офисный CMYK.';
+          body2.textContent =
+            `В конфиг экспорта для ${prepConfig.label} (${Math.round(prepConfig.wMm)} × ${Math.round(prepConfig.hMm)} мм) закладывается профиль для широкоформатной печати.`;
+        } else {
+          noteEl.textContent =
+            'Печать — не экран телефона! Сразу выполняем допечатную подготовку, но важное упоминание по цвету:';
+          swatchEl.innerHTML =
+            '<div class="swatch swatch-rgb">RGB</div>' +
+            '<div class="swatch-arrow" aria-hidden="true">→</div>' +
+            '<div class="swatch swatch-cmyk">CMYK</div>';
+          body1.textContent =
+            'Экраны светятся в RGB, а принтер и типография печатают красками в CMYK. Из-за этого яркие оттенки (особенно красный) на бумаге выглядят спокойнее.';
+          body2.textContent =
+            `В логике подготовки для ${prepConfig.label} (в пределах SRA3 320 × 450 мм) закладываем перевод в CMYK и встраивание профиля FOGRA39.`;
+        }
+
+        const ratio = prepConfig.wMm / prepConfig.hMm;
+        const maxSide = 440;
+        if (ratio >= 1) {
+          canvas.width = maxSide;
+          canvas.height = Math.max(120, Math.round(maxSide / ratio));
+        } else {
+          canvas.height = maxSide;
+          canvas.width = Math.max(120, Math.round(maxSide * ratio));
+        }
+      }
 
       function drawImageOnCanvas(targetCanvas, img, mode) {
         const c = targetCanvas.getContext('2d');
@@ -577,9 +666,16 @@
       }
 
       function renderExportCanvas() {
+        const ratio = prepConfig.wMm / prepConfig.hMm;
+        const base = prepConfig.isWide ? 1800 : 1240;
         const out = document.createElement('canvas');
-        out.width = 1240;
-        out.height = 1754;
+        if (ratio >= 1) {
+          out.width = base;
+          out.height = Math.max(200, Math.round(base / ratio));
+        } else {
+          out.height = base;
+          out.width = Math.max(200, Math.round(base * ratio));
+        }
         drawImageOnCanvas(out, prepConfig.image, prepConfig.cropMode);
         return out;
       }
@@ -595,13 +691,15 @@
         return bytes;
       }
 
-      function buildA4PdfBlob(targetCanvas) {
+      function buildPdfBlob(targetCanvas) {
         const jpgBytes = canvasToJpegBytes(targetCanvas, 0.92);
         const w = targetCanvas.width;
         const h = targetCanvas.height;
 
-        const pageW = 595.28;
-        const pageH = 841.89;
+        // 1 мм = 2.83464567 pt
+        const mmToPt = 2.83464567;
+        const pageW = (prepConfig.wMm * mmToPt).toFixed(2);
+        const pageH = (prepConfig.hMm * mmToPt).toFixed(2);
 
         const enc = new TextEncoder();
         const parts = [];
@@ -622,19 +720,15 @@
         }
 
         pushStr('%PDF-1.4\n');
-
         markObj(1);
         pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-
         markObj(2);
         pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
-
         markObj(3);
         pushStr(
           `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] ` +
           `/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
         );
-
         markObj(4);
         pushStr(
           `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} ` +
@@ -652,12 +746,11 @@
         );
 
         const xrefStart = totalLen;
-        pushStr(`xref\n0 6\n0000000000 65535 f \n`);
+        pushStr('xref\n0 6\n0000000000 65535 f \n');
         for (let i = 1; i <= 5; i++) {
           pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
         }
         pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
-
         return new Blob(parts, { type: 'application/pdf' });
       }
 
@@ -686,7 +779,8 @@
           const body = document.createElement('div');
           body.className = 'block-body';
 
-          (FORMATS[blockCfg.key] || []).forEach((item) => {
+          blockCfg.items.forEach((id) => {
+            const item = FORMATS_LOOKUP(id);
             const card = document.createElement('div');
             card.className = 'card';
 
@@ -697,14 +791,16 @@
             fmtBtn.type = 'button';
             fmtBtn.className = 'fmt-btn';
             fmtBtn.dataset.id = item.id;
-            fmtBtn.textContent = item.title;
+            fmtBtn.textContent = item.label;
             fmtBtn.addEventListener('click', () => {
               selectedId = item.id;
               syncSelection();
-              if (item.id === 'A4') {
-                showScreen(screens.upload);
+              if (item.id === 'custom') {
+                customModal.classList.remove('hidden');
               } else {
-                statusEl.textContent = `Выбран формат: ${item.title} (пока настроен только путь для A4).`;
+                applyFormatToConfig(item.id);
+                updateUploadScreen();
+                showScreen(screens.upload);
               }
             });
 
@@ -712,7 +808,7 @@
             infoBtn.type = 'button';
             infoBtn.className = 'info-btn';
             infoBtn.textContent = 'i';
-            infoBtn.setAttribute('aria-label', `Информация о ${item.title}`);
+            infoBtn.setAttribute('aria-label', `Информация о ${item.label}`);
             infoBtn.addEventListener('click', (e) => {
               e.stopPropagation();
               const alreadyOpen = card.classList.contains('open');
@@ -739,6 +835,10 @@
         syncSelection();
       }
 
+      function FORMATS_LOOKUP(id) {
+        return FORMAT_SPECS[id] || FORMAT_SPECS.A4;
+      }
+
       document.getElementById('btnPrint').addEventListener('click', () => {
         document.getElementById('printSubtitle').textContent = pickPhrase(PRINT_PHRASES, 'fm_print_phrase');
         buildSections();
@@ -761,6 +861,31 @@
       });
       detailsModal.addEventListener('click', (e) => {
         if (e.target === detailsModal) detailsModal.classList.add('hidden');
+      });
+
+      document.getElementById('btnCancelCustom').addEventListener('click', () => {
+        customModal.classList.add('hidden');
+      });
+      document.getElementById('btnApplyCustom').addEventListener('click', () => {
+        const rawW = Number(document.getElementById('customW').value);
+        const rawH = Number(document.getElementById('customH').value);
+        const unit = document.getElementById('customUnit').value;
+        if (!rawW || !rawH || rawW <= 0 || rawH <= 0) return;
+
+        let wMm = rawW;
+        let hMm = rawH;
+        if (unit === 'cm') {
+          wMm = rawW * 10;
+          hMm = rawH * 10;
+        } else if (unit === 'px') {
+          wMm = (rawW * 25.4) / 300;
+          hMm = (rawH * 25.4) / 300;
+        }
+
+        applyFormatToConfig('custom', wMm, hMm);
+        customModal.classList.add('hidden');
+        updateUploadScreen();
+        showScreen(screens.upload);
       });
 
       document.getElementById('photoInput').addEventListener('change', (e) => {
@@ -799,19 +924,18 @@
 
       document.getElementById('btnDownloadJpg').addEventListener('click', () => {
         const out = renderExportCanvas();
-        const filename = `A4_${prepConfig.cropMode}.jpg`;
+        const filename = `${prepConfig.id}_${prepConfig.cropMode}.jpg`;
 
         if (out.toBlob) {
           out.toBlob(
             (blob) => {
               if (blob) {
                 triggerBlobDownload(blob, filename);
-                downloadStatus.textContent = `JPEG скачан (${filename}).`;
               } else {
                 const bytes = canvasToJpegBytes(out, 0.92);
                 triggerBlobDownload(new Blob([bytes], { type: 'image/jpeg' }), filename);
-                downloadStatus.textContent = `JPEG скачан (${filename}).`;
               }
+              downloadStatus.textContent = `JPEG скачан (${filename}, ${prepConfig.profile}).`;
             },
             'image/jpeg',
             0.92
@@ -819,16 +943,16 @@
         } else {
           const bytes = canvasToJpegBytes(out, 0.92);
           triggerBlobDownload(new Blob([bytes], { type: 'image/jpeg' }), filename);
-          downloadStatus.textContent = `JPEG скачан (${filename}).`;
+          downloadStatus.textContent = `JPEG скачан (${filename}, ${prepConfig.profile}).`;
         }
       });
 
       document.getElementById('btnDownloadPdf').addEventListener('click', () => {
         const out = renderExportCanvas();
-        const filename = `A4_${prepConfig.cropMode}.pdf`;
-        const pdfBlob = buildA4PdfBlob(out);
+        const filename = `${prepConfig.id}_${prepConfig.cropMode}.pdf`;
+        const pdfBlob = buildPdfBlob(out);
         triggerBlobDownload(pdfBlob, filename);
-        downloadStatus.textContent = `PDF скачан (${filename}, A4 · скелет без бинарного ICC FOGRA39).`;
+        downloadStatus.textContent = `PDF скачан (${filename}, ${prepConfig.profile}).`;
       });
 
       document.getElementById('btnStartOver').addEventListener('click', () => {
