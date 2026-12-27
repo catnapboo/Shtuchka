@@ -352,22 +352,57 @@
     </nav>
   </main>
 
-  <!-- Экран 2: Выбор формата печати -->
-  <section id="screenPrint" class="screen hidden" aria-label="Выбор формата печати">
+  <!-- Экран 2: Выбор вида печати -->
+  <section id="screenPrintKind" class="screen hidden" aria-label="Выбор вида печати">
     <div class="toolbar">
       <button id="btnBackHome" class="back-btn" type="button">← Назад</button>
     </div>
 
     <div>
-      <h2>Выберите формат печати:</h2>
+      <h2>Выберите вид печати:</h2>
+      <p class="subtitle">От вида печати зависит цветовой профиль и доступные форматы.</p>
+    </div>
+
+    <div class="sections">
+      <div class="card" data-kind-card="wide">
+        <div class="card-top">
+          <button id="btnKindWide" class="fmt-btn" type="button">Широкоформатная</button>
+          <button class="info-btn" type="button" data-kind-info="wide" aria-label="Информация о широкоформатной печати">i</button>
+        </div>
+        <div class="tip">
+          Всё, что больше 320 × 450 мм (SRA3). Подготовка идёт в RGB с профилем для широкоформатной печати — даже если выбрать формат меньше SRA3 или свой размер.
+        </div>
+      </div>
+
+      <div class="card" data-kind-card="digital">
+        <div class="card-top">
+          <button id="btnKindDigital" class="fmt-btn" type="button">Цифровая</button>
+          <button class="info-btn" type="button" data-kind-info="digital" aria-label="Информация о цифровой печати">i</button>
+        </div>
+        <div class="tip">
+          Всё, что до 320 × 450 мм (SRA3) включительно. Подготовка идёт в CMYK с профилем FOGRA39.
+        </div>
+      </div>
+    </div>
+
+    <div id="status" class="status">Пока выбран путь: —</div>
+  </section>
+
+  <!-- Экран 3: Выбор формата печати -->
+  <section id="screenPrintFormats" class="screen hidden" aria-label="Выбор формата печати">
+    <div class="toolbar">
+      <button id="btnBackToKind" class="back-btn" type="button">← К виду печати</button>
+    </div>
+
+    <div>
+      <h2 id="formatsTitle">Выберите формат печати:</h2>
       <p id="printSubtitle" class="subtitle"></p>
     </div>
 
     <div id="sections" class="sections"></div>
-    <div id="status" class="status">Пока выбран формат: —</div>
   </section>
 
-  <!-- Экран 3: Пометка о цвете + загрузка -->
+  <!-- Экран 4: Пометка о цвете + загрузка -->
   <section id="screenUpload" class="screen hidden" aria-label="Подготовка и загрузка изображения">
     <div class="toolbar">
       <button id="btnBackToFormats" class="back-btn" type="button">← К форматам</button>
@@ -377,9 +412,7 @@
 
     <div class="panel">
       <p id="colorNote" class="color-note"></p>
-
       <div id="swatchDemo" class="swatch-demo"></div>
-
       <button id="btnOpenDetails" class="link-btn" type="button">Подробнее о вносимых изменениях</button>
     </div>
 
@@ -390,7 +423,7 @@
     </label>
   </section>
 
-  <!-- Экран 4: Как обрезать / разместить -->
+  <!-- Экран 5: Как обрезать / разместить -->
   <section id="screenCrop" class="screen hidden" aria-label="Выбор обрезки">
     <div class="toolbar">
       <button id="btnBackToUpload" class="back-btn" type="button">← Заменить фото</button>
@@ -413,7 +446,7 @@
     </div>
   </section>
 
-  <!-- Экран 5: Загрузка -->
+  <!-- Экран 6: Загрузка -->
   <section id="screenLoading" class="screen hidden" aria-label="Идёт подготовка файла">
     <div class="panel" style="padding: 44px 20px;">
       <div class="spinner" aria-hidden="true"></div>
@@ -421,7 +454,7 @@
     </div>
   </section>
 
-  <!-- Экран 6: Готово! -->
+  <!-- Экран 7: Готово! -->
   <section id="screenDone" class="screen hidden" aria-label="Файл готов">
     <div class="panel" style="padding: 32px 20px;">
       <h2>Готово!</h2>
@@ -452,7 +485,7 @@
   <div id="customModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="customTitle">
     <div class="modal">
       <h3 id="customTitle">Свой размер</h3>
-      <p>Укажите ширину и высоту. Всё до 320 × 450 мм (SRA3) пойдёт в CMYK + FOGRA39, крупнее — в широкоформатный RGB.</p>
+      <p id="customNote"></p>
       <div class="custom-fields">
         <input id="customW" type="number" min="1" step="any" value="210" aria-label="Ширина" />
         <input id="customH" type="number" min="1" step="any" value="297" aria-label="Высота" />
@@ -478,50 +511,54 @@
         'Макет после подготовки отправится…'
       ];
 
-      const PRINT_PHRASES = [
-        'Здесь размер имеет значение',
-        'А4 — это размер, а G7 — ранил',
-        'Чем меньше цифра после буквы, тем эпичнее лист',
-        'Меньше лишних кликов — быстрее до файла'
-      ];
-
-      const FORMAT_SPECS = {
-        A0: { id: 'A0', label: 'A0', wMm: 1189, hMm: 841, tip: 'A0 — 1189 × 841 мм — знакомый под кличкой Ватман. Чтобы разглядеть, даже если −2 на оба глаза.' },
-        A1: { id: 'A1', label: 'A1', wMm: 841, hMm: 594, tip: 'A1 — 841 × 594 мм — половина Ватмана, но всё ещё масштаб для уверенного прищура.' },
-        A2: { id: 'A2', label: 'A2', wMm: 594, hMm: 420, tip: 'A2 — 594 × 420 мм — уже не лист в папке, но ещё не обои.' },
-        A3: { id: 'A3', label: 'A3', wMm: 420, hMm: 297, tip: 'A3 — 420 × 297 мм — два A4, которые решили держаться вместе.' },
-        A4: { id: 'A4', label: 'A4', wMm: 297, hMm: 210, tip: 'A4 — 297 × 210 мм — стандартный размер офисной бумаги, всё как все привыкли.' },
-        A5: { id: 'A5', label: 'A5', wMm: 210, hMm: 148, tip: 'A5 — 210 × 148 мм — ровно вдвое меньше A4, не опята, а апятый.' },
-        A6: { id: 'A6', label: 'A6', wMm: 148, hMm: 105, tip: 'A6 — 148 × 105 мм — карманный формат: влезает почти куда угодно, кроме совсем уж тесных мыслей.' },
-        B0: { id: 'B0', label: 'B0', wMm: 1414, hMm: 1000, tip: 'B0 — 1414 × 1000 мм — ещё шире Ватмана — когда хочется заявить о себе на весь квартал.' },
-        B1: { id: 'B1', label: 'B1', wMm: 1000, hMm: 707, tip: 'B1 — 1000 × 707 мм — половина B0, всё ещё для тех, кто не любит мелочиться.' },
-        B2: { id: 'B2', label: 'B2', wMm: 707, hMm: 500, tip: 'B2 — 707 × 500 мм — средний крупняк между плакатом и стеной.' },
-        B3: { id: 'B3', label: 'B3', wMm: 500, hMm: 353, tip: 'B3 — 500 × 353 мм — чуть просторнее A3, без драмы.' },
-        B4: { id: 'B4', label: 'B4', wMm: 353, hMm: 250, tip: 'B4 — 353 × 250 мм — чуть шире A4, когда хочется «ну капельку посвободнее».' },
-        B5: { id: 'B5', label: 'B5', wMm: 250, hMm: 176, tip: 'B5 — 250 × 176 мм — между A4 и A5 — компромисс для тех, кому оба кажутся не теми.' },
-        B6: { id: 'B6', label: 'B6', wMm: 176, hMm: 125, tip: 'B6 — 176 × 125 мм — компактный карманный формат с запасом относительно A6.' },
-        custom: { id: 'custom', label: 'Свой вариант', wMm: 210, hMm: 297, tip: 'Свой вариант — мм / см / px — если типография или душа просит нестандартные миллиметры, сантиметры или пиксели.' }
+      const PRINT_PHRASES = {
+        wide: [
+          'Больше SRA3 — шире горизонт',
+          'Для плакатов и баннеров без лишнего CMYK-сжатия',
+          'Свой размер тоже пойдёт по широкоформатному профилю'
+        ],
+        digital: [
+          'Здесь размер имеет значение',
+          'Всё до 320 × 450 мм (SRA3) под FOGRA39',
+          'Меньше лишних кликов — быстрее до файла'
+        ]
       };
 
-      const BLOCKS = [
-        { key: 'popular', label: 'Популярное', defaultOpen: true, items: ['A3', 'A4', 'A5', 'custom'] },
-        { key: 'A', label: 'Форматы А', defaultOpen: false, items: ['A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'custom'] },
-        { key: 'B', label: 'Форматы В', defaultOpen: false, items: ['B0', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'custom'] }
-      ];
+      const FORMAT_SPECS = {
+        A0: { id: 'A0', label: 'A0', wMm: 1189, hMm: 841, tip: 'A0 — 1189 × 841 мм — знакомый под кличкой Ватман.' },
+        A1: { id: 'A1', label: 'A1', wMm: 841, hMm: 594, tip: 'A1 — 841 × 594 мм — половина Ватмана.' },
+        A2: { id: 'A2', label: 'A2', wMm: 594, hMm: 420, tip: 'A2 — 594 × 420 мм — уже не лист в папке, но ещё не обои.' },
+        A3: { id: 'A3', label: 'A3', wMm: 420, hMm: 297, tip: 'A3 — 420 × 297 мм — два A4 рядом.' },
+        A4: { id: 'A4', label: 'A4', wMm: 297, hMm: 210, tip: 'A4 — 297 × 210 мм — стандартный лист.' },
+        A5: { id: 'A5', label: 'A5', wMm: 210, hMm: 148, tip: 'A5 — 210 × 148 мм — ровно вдвое меньше A4.' },
+        A6: { id: 'A6', label: 'A6', wMm: 148, hMm: 105, tip: 'A6 — 148 × 105 мм — карманный формат.' },
+        B0: { id: 'B0', label: 'B0', wMm: 1414, hMm: 1000, tip: 'B0 — 1414 × 1000 мм — ещё шире Ватмана.' },
+        B1: { id: 'B1', label: 'B1', wMm: 1000, hMm: 707, tip: 'B1 — 1000 × 707 мм — половина B0.' },
+        B2: { id: 'B2', label: 'B2', wMm: 707, hMm: 500, tip: 'B2 — 707 × 500 мм — средний крупняк.' },
+        B3: { id: 'B3', label: 'B3', wMm: 500, hMm: 353, tip: 'B3 — 500 × 353 мм — чуть просторнее A3.' },
+        B4: { id: 'B4', label: 'B4', wMm: 353, hMm: 250, tip: 'B4 — 353 × 250 мм — чуть шире A4.' },
+        B5: { id: 'B5', label: 'B5', wMm: 250, hMm: 176, tip: 'B5 — 250 × 176 мм — между A4 и A5.' },
+        B6: { id: 'B6', label: 'B6', wMm: 176, hMm: 125, tip: 'B6 — 176 × 125 мм — компактный формат.' },
+        custom: { id: 'custom', label: 'Свой вариант', wMm: 210, hMm: 297, tip: 'Свой вариант — мм / см / px. Профиль определит выбранный вид печати.' }
+      };
 
-      // Порог SRA3: 320 x 450 мм (в любой ориентации)
-      function isWideFormat(wMm, hMm) {
-        const shortSide = Math.min(wMm, hMm);
-        const longSide = Math.max(wMm, hMm);
-        return !(shortSide <= 320 && longSide <= 450);
-      }
+      const BLOCKS_BY_KIND = {
+        wide: [
+          { key: 'A', label: 'Форматы А (от А2)', defaultOpen: true, items: ['A0', 'A1', 'A2', 'custom'] },
+          { key: 'B', label: 'Форматы В (крупные)', defaultOpen: false, items: ['B0', 'B1', 'B2', 'B3', 'custom'] }
+        ],
+        digital: [
+          { key: 'A', label: 'Форматы А (до SRA3)', defaultOpen: true, items: ['A3', 'A4', 'A5', 'A6', 'custom'] },
+          { key: 'B', label: 'Форматы В (до SRA3)', defaultOpen: false, items: ['B4', 'B5', 'B6', 'custom'] }
+        ]
+      };
 
       const prepConfig = {
+        printKind: 'digital', // 'wide' | 'digital'
         id: 'A4',
         label: 'A4',
         wMm: 210,
         hMm: 297,
-        isWide: false,
         colorMode: 'CMYK',
         profile: 'FOGRA39',
         cropMode: 'stretch',
@@ -530,7 +567,8 @@
 
       const screens = {
         home: document.getElementById('screenHome'),
-        print: document.getElementById('screenPrint'),
+        kind: document.getElementById('screenPrintKind'),
+        formats: document.getElementById('screenPrintFormats'),
         upload: document.getElementById('screenUpload'),
         crop: document.getElementById('screenCrop'),
         loading: document.getElementById('screenLoading'),
@@ -566,23 +604,40 @@
 
       document.getElementById('headline').textContent = pickPhrase(HERO_PHRASES, 'fm_hero_phrase');
 
+      function setPrintKind(kind) {
+        prepConfig.printKind = kind;
+        const isWide = kind === 'wide';
+        prepConfig.colorMode = isWide ? 'RGB' : 'CMYK';
+        prepConfig.profile = isWide ? 'Широкоформатный RGB' : 'FOGRA39';
+        document.getElementById('formatsTitle').textContent = isWide
+          ? 'Форматы — широкоформатная печать:'
+          : 'Форматы — цифровая печать:';
+        document.getElementById('printSubtitle').textContent = pickPhrase(
+          PRINT_PHRASES[kind],
+          `fm_print_phrase_${kind}`
+        );
+        document.getElementById('customNote').textContent = isWide
+          ? 'Укажите ширину и высоту. Выбран широкоформатный режим: будет заложен RGB и профиль для широкоформатной печати (даже если размер меньше SRA3).'
+          : 'Укажите ширину и высоту. Выбрана цифровая печать: будет заложен CMYK и профиль FOGRA39 (в пределах SRA3 320 × 450 мм).';
+      }
+
       function applyFormatToConfig(id, customWmm, customHmm) {
         const spec = FORMAT_SPECS[id] || FORMAT_SPECS.A4;
         const wMm = id === 'custom' ? customWmm : spec.wMm;
         const hMm = id === 'custom' ? customHmm : spec.hMm;
-        const wide = isWideFormat(wMm, hMm);
+        const isWide = prepConfig.printKind === 'wide';
 
         prepConfig.id = id;
         prepConfig.label = id === 'custom' ? `Свой (${Math.round(wMm)}×${Math.round(hMm)} мм)` : spec.label;
         prepConfig.wMm = wMm;
         prepConfig.hMm = hMm;
-        prepConfig.isWide = wide;
-        prepConfig.colorMode = wide ? 'RGB' : 'CMYK';
-        prepConfig.profile = wide ? 'Широкоформатный RGB' : 'FOGRA39';
+        prepConfig.colorMode = isWide ? 'RGB' : 'CMYK';
+        prepConfig.profile = isWide ? 'Широкоформатный RGB' : 'FOGRA39';
       }
 
       function updateUploadScreen() {
-        document.getElementById('uploadTitle').textContent = `${prepConfig.label} — печать`;
+        const isWide = prepConfig.printKind === 'wide';
+        document.getElementById('uploadTitle').textContent = `${prepConfig.label} — ${isWide ? 'широкоформатная' : 'цифровая'}`;
         document.getElementById('cropTitle').textContent = `Как разместить под ${prepConfig.label}?`;
         document.getElementById('loadingText').textContent = `Готовим файл ${prepConfig.label}…`;
 
@@ -591,7 +646,7 @@
         const body1 = document.getElementById('modalBody1');
         const body2 = document.getElementById('modalBody2');
 
-        if (prepConfig.isWide) {
+        if (isWide) {
           noteEl.textContent =
             'Для широкоформатной печати используется режим RGB и встраивается профиль для широкоформатной печати.';
           swatchEl.innerHTML =
@@ -599,9 +654,9 @@
             '<div class="swatch-arrow" aria-hidden="true">→</div>' +
             '<div class="swatch swatch-wide">WIDE RGB</div>';
           body1.textContent =
-            'Форматы крупнее SRA3 (320 × 450 мм) идут на широкоформатную печать: здесь сохраняем режим RGB без принудительного ужимания в офисный CMYK.';
+            'Выбран широкоформатный маршрут: сохраняем режим RGB без принудительного перевода в офисный CMYK.';
           body2.textContent =
-            `В конфиг экспорта для ${prepConfig.label} (${Math.round(prepConfig.wMm)} × ${Math.round(prepConfig.hMm)} мм) закладывается профиль для широкоформатной печати.`;
+            `Для ${prepConfig.label} (${Math.round(prepConfig.wMm)} × ${Math.round(prepConfig.hMm)} мм) закладывается профиль для широкоформатной печати.`;
         } else {
           noteEl.textContent =
             'Печать — не экран телефона! Сразу выполняем допечатную подготовку, но важное упоминание по цвету:';
@@ -612,7 +667,7 @@
           body1.textContent =
             'Экраны светятся в RGB, а принтер и типография печатают красками в CMYK. Из-за этого яркие оттенки (особенно красный) на бумаге выглядят спокойнее.';
           body2.textContent =
-            `В логике подготовки для ${prepConfig.label} (в пределах SRA3 320 × 450 мм) закладываем перевод в CMYK и встраивание профиля FOGRA39.`;
+            `Для ${prepConfig.label} (${Math.round(prepConfig.wMm)} × ${Math.round(prepConfig.hMm)} мм) закладываем перевод в CMYK и встраивание профиля FOGRA39.`;
         }
 
         const ratio = prepConfig.wMm / prepConfig.hMm;
@@ -667,7 +722,7 @@
 
       function renderExportCanvas() {
         const ratio = prepConfig.wMm / prepConfig.hMm;
-        const base = prepConfig.isWide ? 1800 : 1240;
+        const base = prepConfig.printKind === 'wide' ? 1800 : 1240;
         const out = document.createElement('canvas');
         if (ratio >= 1) {
           out.width = base;
@@ -695,8 +750,6 @@
         const jpgBytes = canvasToJpegBytes(targetCanvas, 0.92);
         const w = targetCanvas.width;
         const h = targetCanvas.height;
-
-        // 1 мм = 2.83464567 pt
         const mmToPt = 2.83464567;
         const pageW = (prepConfig.wMm * mmToPt).toFixed(2);
         const pageH = (prepConfig.hMm * mmToPt).toFixed(2);
@@ -762,8 +815,9 @@
 
       function buildSections() {
         sectionsEl.innerHTML = '';
+        const blocks = BLOCKS_BY_KIND[prepConfig.printKind] || BLOCKS_BY_KIND.digital;
 
-        BLOCKS.forEach((blockCfg) => {
+        blocks.forEach((blockCfg) => {
           const block = document.createElement('div');
           block.className = 'block' + (blockCfg.defaultOpen ? ' open' : '');
 
@@ -780,7 +834,7 @@
           body.className = 'block-body';
 
           blockCfg.items.forEach((id) => {
-            const item = FORMATS_LOOKUP(id);
+            const item = FORMAT_SPECS[id] || FORMAT_SPECS.A4;
             const card = document.createElement('div');
             card.className = 'card';
 
@@ -835,22 +889,41 @@
         syncSelection();
       }
 
-      function FORMATS_LOOKUP(id) {
-        return FORMAT_SPECS[id] || FORMAT_SPECS.A4;
-      }
+      document.querySelectorAll('[data-kind-info]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const kind = btn.dataset.kindInfo;
+          const card = document.querySelector(`[data-kind-card="${kind}"]`);
+          const alreadyOpen = card.classList.contains('open');
+          document.querySelectorAll('[data-kind-card]').forEach((c) => c.classList.remove('open'));
+          if (!alreadyOpen) card.classList.add('open');
+        });
+      });
 
       document.getElementById('btnPrint').addEventListener('click', () => {
-        document.getElementById('printSubtitle').textContent = pickPhrase(PRINT_PHRASES, 'fm_print_phrase');
+        showScreen(screens.kind);
+      });
+
+      document.getElementById('btnKindWide').addEventListener('click', () => {
+        setPrintKind('wide');
         buildSections();
-        showScreen(screens.print);
+        showScreen(screens.formats);
+      });
+
+      document.getElementById('btnKindDigital').addEventListener('click', () => {
+        setPrintKind('digital');
+        buildSections();
+        showScreen(screens.formats);
       });
 
       document.getElementById('btnPublish').addEventListener('click', () => {
         statusEl.textContent = 'Ветка «Выложить» пока в планах.';
+        showScreen(screens.kind);
       });
 
       document.getElementById('btnBackHome').addEventListener('click', () => showScreen(screens.home));
-      document.getElementById('btnBackToFormats').addEventListener('click', () => showScreen(screens.print));
+      document.getElementById('btnBackToKind').addEventListener('click', () => showScreen(screens.kind));
+      document.getElementById('btnBackToFormats').addEventListener('click', () => showScreen(screens.formats));
       document.getElementById('btnBackToUpload').addEventListener('click', () => showScreen(screens.upload));
 
       document.getElementById('btnOpenDetails').addEventListener('click', () => {
