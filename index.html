@@ -449,19 +449,38 @@
       text-align: left;
     }
     .pub-card {
+      width: 100%;
       border: 1px solid #32323a;
       border-radius: 14px;
       background: #1a1a20;
-      padding: 16px 20px;
+      padding: 18px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
+      color: inherit;
+      font-size: 17px;
       cursor: pointer;
     }
     .pub-card:hover { border-color: #6b6b78; }
-    .pub-card strong { display: block; font-size: 18px; }
-    .pub-card small { display: block; margin-top: 4px; color: #a6a6b3; font-size: 13px; }
+    .notice-box {
+      width: 100%;
+      text-align: left;
+      display: grid;
+      gap: 8px;
+    }
+    .notice-head {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #ff9a76;
+    }
+    .notice-free {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.45;
+      color: #f4f4f6;
+    }
     .preset-grid {
       width: 100%;
       display: grid;
@@ -485,15 +504,6 @@
       border-color: #ff9a76;
       background: #282324;
     }
-    .badge-free {
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid #3e3e48;
-      background: #141416;
-      color: #b8b8c8;
-      font-size: 12px;
-      flex-shrink: 0;
-    }
   </style>
 </head>
 <body>
@@ -510,63 +520,57 @@
     </nav>
   </main>
 
-  <!-- Ветка «Выложить» (Free-каркас категорий) -->
+  <!-- Ветка «Выложить»: список категорий как в «Печать» -->
   <section id="screenPublish" class="screen hidden" aria-label="Выложить макет">
     <button id="btnBackFromPublish" class="back-btn back-top" type="button">← Назад</button>
     <div>
       <h2>Выложить</h2>
-      <p class="subtitle">Бесплатный контур: ресайз, вес и расширение без редакторства.</p>
     </div>
 
     <div class="pub-menu">
       <button class="pub-card" type="button" data-pub-cat="music">
-        <div>
-          <strong>Музыка</strong>
-          <small>Обложки релизов (1:1) · до 1 файла за раз</small>
-        </div>
-        <span class="badge-free">Free</span>
+        <span>Музыка</span><span aria-hidden="true">→</span>
       </button>
-
       <button class="pub-card" type="button" data-pub-cat="marketplaces">
-        <div>
-          <strong>Маркетплейсы</strong>
-          <small>Усреднённая карточка товара (3:4) · до 3 файлов</small>
-        </div>
-        <span class="badge-free">Free</span>
+        <span>Маркетплейсы</span><span aria-hidden="true">→</span>
       </button>
-
       <button class="pub-card" type="button" data-pub-cat="social">
-        <div>
-          <strong>Соцсети</strong>
-          <small>Лента, баннер, карусель на 3 части · до 3 файлов</small>
-        </div>
-        <span class="badge-free">Free</span>
+        <span>Соцсети</span><span aria-hidden="true">→</span>
       </button>
-
       <button class="pub-card" type="button" data-pub-cat="extras">
-        <div>
-          <strong>Ещё штучки</strong>
-          <small>OpenGraph / превью ссылки (1200×630) · до 3 файлов</small>
-        </div>
-        <span class="badge-free">Free</span>
+        <span>Ещё штучки</span><span aria-hidden="true">→</span>
       </button>
     </div>
   </section>
 
-  <!-- Экран «Выложить»: загрузка и настройки выбранной категории -->
-  <section id="screenPubUpload" class="screen hidden" aria-label="Подготовка для публикации">
+  <!-- Экран внутри категории «Выложить» (например, «Музыка» -> плашка «Обложка релиза») -->
+  <section id="screenPubFormats" class="screen hidden" aria-label="Форматы публикации">
     <button id="btnBackToPublishMenu" class="back-btn back-top" type="button">← К категориям</button>
-    <h2 id="pubTitle">Выложить</h2>
+    <div>
+      <h2 id="pubFormatsTitle">Музыка</h2>
+    </div>
+
+    <div id="pubFormatsList" class="sections"></div>
+  </section>
+
+  <!-- Экран «Выложить»: загрузка и настройки выбранного формата -->
+  <section id="screenPubUpload" class="screen hidden" aria-label="Подготовка для публикации">
+    <button id="btnBackToPubFormats" class="back-btn back-top" type="button">← Назад</button>
+    <h2 id="pubTitle">Обложка релиза</h2>
 
     <div class="panel">
-      <p id="pubNote" class="color-note"></p>
+      <div id="pubNoticeBlock" class="notice-box">
+        <p id="pubNoticeHead" class="notice-head"></p>
+        <p id="pubNoticeFree" class="notice-free"></p>
+        <ul id="pubNoticeSpecs" class="spec-list"></ul>
+      </div>
       <div id="pubPresetWrap" class="preset-grid hidden"></div>
-      <button id="btnOpenPubNotice" class="link-btn" type="button">Важные свЕдения!!</button>
+      <button id="btnOpenPubNotice" class="link-btn" type="button">Открыть памятку отдельно</button>
     </div>
 
     <label class="upload-label" for="pubPhotoInput">
       <strong>+ Добавить изображение</strong>
-      <small id="pubLimitHint">JPG, PNG или WebP · до 3 файлов за раз</small>
+      <small id="pubLimitHint">JPG, PNG или WebP · 1 файл за раз</small>
       <input id="pubPhotoInput" type="file" accept="image/*" multiple hidden />
     </label>
   </section>
@@ -601,9 +605,9 @@
       <h2>Готово!</h2>
       <p class="subtitle" style="margin-top: 0;">Скачать файл в:</p>
 
-      <div class="done-actions">
+      <div id="pubDoneActions" class="done-actions">
+        <button id="btnPubDownloadPrimary" class="action-btn primary" type="button">PNG</button>
         <button id="btnPubDownloadJpg" class="action-btn primary" type="button">JPEG</button>
-        <button id="btnPubDownloadPdf" class="action-btn primary" type="button">PDF</button>
       </div>
 
       <div id="pubDownloadStatus" class="status" style="text-align: center;"></div>
@@ -876,6 +880,7 @@
       const screens = {
         home: document.getElementById('screenHome'),
         publish: document.getElementById('screenPublish'),
+        pubFormats: document.getElementById('screenPubFormats'),
         pubUpload: document.getElementById('screenPubUpload'),
         pubCrop: document.getElementById('screenPubCrop'),
         pubDone: document.getElementById('screenPubDone'),
@@ -1509,78 +1514,110 @@
         showScreen(screens.upload);
       });
 
-      /* === Ветка «Выложить» (Free-каркас) === */
+      /* === Ветка «Выложить» === */
       const PUB_CATEGORIES = {
         music: {
           title: 'Музыка',
-          note: 'Базовый формат обложки релиза (1:1), сохранение веса и выбор расширения.',
-          maxFiles: 1,
-          limitMessage: 'Ахтунг! Для музыки в бесплатной версии доступен только 1 файл за раз!',
-          noticeTitle: 'Важные свЕдения!!',
-          noticeLead: 'Ударение на «Е» — здесь про релиз, а не про микс.',
-          noticeItems: [
-            'В бесплатном контуре доступно только выравнивание под обложку релиза (1:1) и выгрузка.',
-            'Скругления углов, бейджи площадок и полная жёсткая проверка — в Pro.'
-          ],
-          presets: [],
-          defaultPreset: { id: 'cover', label: 'Обложка 1:1', w: 3000, h: 3000, mode: 'single' }
+          items: [
+            {
+              id: 'cover',
+              label: 'Обложка релиза',
+              tip: 'Квадрат 1:1 под стриминги. В бесплатной версии — 1 файл за раз.',
+              maxFiles: 1,
+              limitMessage: 'Ахтунг! Для обложки релиза доступен только 1 файл за раз!',
+              noticeHead: 'Ахтунг! Важные свЕдения, а не сведЕния',
+              noticeFree: 'В бесплатной версии есть возможность только подготовить корректный размер для обложки и выгрузить в нужном расширении; в Pro — больше возможностей.',
+              noticeSpecs: [
+                'Пропорции: строго 1:1 (квадрат), ориентир 3000×3000 px без апскейла из мелкого исходника.',
+                'Цветовое пространство: RGB / sRGB (без CMYK).',
+                'Усреднённые требования Spotify, Apple Music и Яндекс Музыки: без рамок, водяных знаков, сторонних логотипов и лишнего текста.',
+                'Расширения: площадки принимают PNG / JPG (и TIFF на доставке у части дистрибьюторов).'
+              ],
+              primaryExt: 'png',
+              presets: [],
+              defaultPreset: { id: 'cover', label: 'Обложка 1:1', w: 3000, h: 3000, mode: 'single' }
+            }
+          ]
         },
         marketplaces: {
           title: 'Маркетплейсы',
-          note: 'Усреднённый формат карточки товара (3:4) под витрину и галерею.',
-          maxFiles: 3,
-          limitMessage: 'Ахтунг! Для бесплатной версии не больше 3х файлов за раз!',
-          noticeTitle: 'Правила витрины',
-          noticeLead: 'Краткая памятка по усреднённой карточке товара.',
-          noticeItems: [
-            'Первое фото в ленте и слайды внутри карточки в Free идут по единому 3:4.',
-            'Детальные пресеты WB / Ozon / Яндекс Маркета и разбор запретов — в Pro.'
-          ],
-          presets: [],
-          defaultPreset: { id: 'card', label: 'Карточка 3:4', w: 1200, h: 1600, mode: 'single' }
+          items: [
+            {
+              id: 'card',
+              label: 'Карточка товара',
+              tip: 'Усреднённый вертикальный формат 3:4 под карточку в ленте и галерею.',
+              maxFiles: 3,
+              limitMessage: 'Ахтунг! Для бесплатной версии не больше 3х файлов за раз!',
+              noticeHead: 'Правила витрины',
+              noticeFree: 'В бесплатной версии — подгон под усреднённый размер карточки 3:4 и выгрузка.',
+              noticeSpecs: [
+                'Базовая пропорция 3:4 для главного кадра и слайдов.',
+                'Детальные пресеты WB / Ozon / Яндекс Маркета и проверка запретов — в Pro.'
+              ],
+              primaryExt: 'png',
+              presets: [],
+              defaultPreset: { id: 'card', label: 'Карточка 3:4', w: 1200, h: 1600, mode: 'single' }
+            }
+          ]
         },
         social: {
           title: 'Соцсети',
-          note: 'Усреднённые форматы ленты, баннера и нарезки карусели без шва.',
-          maxFiles: 3,
-          limitMessage: 'Ахтунг! Для бесплатной версии не больше 3х файлов за раз!',
-          noticeTitle: 'Памятка по кропу',
-          noticeLead: 'Базовые рамки перед публикацией.',
-          noticeItems: [
-            'Карусель режет один кадр на 3 равные части без шва.',
-            'Отдельные плашки под сети и маски безопасных зон — в Pro.'
-          ],
-          presets: [
-            { id: 'feed', label: 'Лента 4:5', w: 1080, h: 1350, mode: 'single' },
-            { id: 'banner', label: 'Баннер 16:9', w: 1920, h: 1080, mode: 'single' },
-            { id: 'carousel3', label: 'Карусель ×3', w: 3240, h: 1350, mode: 'carousel3' }
-          ],
-          defaultPreset: { id: 'feed', label: 'Лента 4:5', w: 1080, h: 1350, mode: 'single' }
+          items: [
+            {
+              id: 'feed',
+              label: 'Лента и карусель',
+              tip: 'Базовые форматы ленты, баннера и нарезки карусели без шва.',
+              maxFiles: 3,
+              limitMessage: 'Ахтунг! Для бесплатной версии не больше 3х файлов за раз!',
+              noticeHead: 'Памятка по кропу',
+              noticeFree: 'В бесплатной версии — усреднённые форматы, анти-«мыло» сжатие и нарезка на 3 части.',
+              noticeSpecs: [
+                'Карусель режет один кадр на 3 равных фрагмента без шва.',
+                'Отдельные плашки по сетям и маски безопасных зон — в Pro.'
+              ],
+              primaryExt: 'png',
+              presets: [
+                { id: 'feed', label: 'Лента 4:5', w: 1080, h: 1350, mode: 'single' },
+                { id: 'banner', label: 'Баннер 16:9', w: 1920, h: 1080, mode: 'single' },
+                { id: 'carousel3', label: 'Карусель ×3', w: 3240, h: 1350, mode: 'carousel3' }
+              ],
+              defaultPreset: { id: 'feed', label: 'Лента 4:5', w: 1080, h: 1350, mode: 'single' }
+            }
+          ]
         },
         extras: {
           title: 'Ещё штучки',
-          note: 'Превью для ссылок (OpenGraph) в базовом бесплатном контуре.',
-          maxFiles: 3,
-          limitMessage: 'Ахтунг! Для бесплатной версии не больше 3х файлов за раз!',
-          noticeTitle: 'Технические пометки',
-          noticeLead: 'Базовые параметры отображения ссылки в мессенджерах.',
-          noticeItems: [
-            'Стандартный кадр 1200×630 px с контролем веса.',
-            'Дополнительные пресеты и предпросмотр карточек — в Pro.'
-          ],
-          presets: [],
-          defaultPreset: { id: 'og', label: 'OG 1200×630', w: 1200, h: 630, mode: 'single' }
+          items: [
+            {
+              id: 'og',
+              label: 'Превью ссылки (OG)',
+              tip: '1200×630 px для отображения ссылки в мессенджерах.',
+              maxFiles: 3,
+              limitMessage: 'Ахтунг! Для бесплатной версии не больше 3х файлов за раз!',
+              noticeHead: 'Технические пометки',
+              noticeFree: 'В бесплатной версии — базовый ресайз 1200×630 и выгрузка.',
+              noticeSpecs: [
+                'Рекомендуемый кадр 1200×630 px с контролем веса.',
+                'Дополнительные пресеты — в Pro.'
+              ],
+              primaryExt: 'png',
+              presets: [],
+              defaultPreset: { id: 'og', label: 'OG 1200×630', w: 1200, h: 630, mode: 'single' }
+            }
+          ]
         }
       };
 
       const pubConfig = {
         category: 'music',
-        preset: PUB_CATEGORIES.music.defaultPreset,
+        item: PUB_CATEGORIES.music.items[0],
+        preset: PUB_CATEGORIES.music.items[0].defaultPreset,
         cropMode: 'stretch',
         images: [],
         activeIndex: 0
       };
 
+      const pubFormatsList = document.getElementById('pubFormatsList');
       const pubCanvas = document.getElementById('pubCanvas');
       const pubPresetWrap = document.getElementById('pubPresetWrap');
       const pubFileTabs = document.getElementById('pubFileTabs');
@@ -1588,15 +1625,57 @@
       const pubLimitModal = document.getElementById('pubLimitModal');
       const pubDownloadStatus = document.getElementById('pubDownloadStatus');
 
+      function openPubCategoryList(catKey) {
+        const cat = PUB_CATEGORIES[catKey] || PUB_CATEGORIES.music;
+        pubConfig.category = catKey;
+        document.getElementById('pubFormatsTitle').textContent = cat.title;
+        pubFormatsList.innerHTML = '';
+
+        cat.items.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'card';
+
+          const top = document.createElement('div');
+          top.className = 'card-top';
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'fmt-btn';
+          btn.textContent = item.label;
+          btn.addEventListener('click', () => openPubItemUpload(item));
+
+          const infoBtn = document.createElement('button');
+          infoBtn.type = 'button';
+          infoBtn.className = 'info-btn';
+          infoBtn.textContent = 'i';
+          infoBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            card.classList.toggle('open');
+          });
+
+          const tip = document.createElement('div');
+          tip.className = 'tip';
+          tip.textContent = item.tip;
+
+          top.appendChild(btn);
+          top.appendChild(infoBtn);
+          card.appendChild(top);
+          card.appendChild(tip);
+          pubFormatsList.appendChild(card);
+        });
+
+        showScreen(screens.pubFormats);
+      }
+
       function renderPubPresets() {
-        const cfg = PUB_CATEGORIES[pubConfig.category];
+        const item = pubConfig.item;
         pubPresetWrap.innerHTML = '';
-        if (!cfg.presets.length) {
+        if (!item.presets.length) {
           pubPresetWrap.classList.add('hidden');
           return;
         }
         pubPresetWrap.classList.remove('hidden');
-        cfg.presets.forEach((preset) => {
+        item.presets.forEach((preset) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'preset-btn' + (pubConfig.preset.id === preset.id ? ' active' : '');
@@ -1611,21 +1690,21 @@
         });
       }
 
-      function openPubCategory(catKey) {
-        const cfg = PUB_CATEGORIES[catKey] || PUB_CATEGORIES.music;
-        pubConfig.category = catKey;
-        pubConfig.preset = cfg.defaultPreset;
+      function openPubItemUpload(item) {
+        pubConfig.item = item;
+        pubConfig.preset = item.defaultPreset;
         pubConfig.images = [];
         pubConfig.activeIndex = 0;
 
-        document.getElementById('pubTitle').textContent = `${cfg.title} — Выложить`;
-        document.getElementById('pubNote').textContent = cfg.note;
+        document.getElementById('pubTitle').textContent = item.label;
+        document.getElementById('pubNoticeHead').textContent = item.noticeHead;
+        document.getElementById('pubNoticeFree').textContent = item.noticeFree;
+        document.getElementById('pubNoticeSpecs').innerHTML = item.noticeSpecs.map((t) => `<li>${t}</li>`).join('');
         document.getElementById('pubLimitHint').textContent =
-          cfg.maxFiles === 1
+          item.maxFiles === 1
             ? 'JPG, PNG или WebP · 1 файл за раз'
             : 'JPG, PNG или WebP · до 3 файлов за раз';
-        document.getElementById('btnOpenPubNotice').textContent = cfg.noticeTitle;
-        document.getElementById('pubCropTitle').textContent = `Как разместить — ${cfg.title}?`;
+        document.getElementById('pubCropTitle').textContent = `Как разместить — ${item.label}?`;
 
         renderPubPresets();
         showScreen(screens.pubUpload);
@@ -1690,7 +1769,7 @@
 
       function buildPubExportCanvas() {
         const { w, h } = pubConfig.preset;
-        const maxSide = 1600;
+        const maxSide = pubConfig.category === 'music' ? 3000 : 1600;
         const ratio = w / h;
         const out = document.createElement('canvas');
         if (ratio >= 1) {
@@ -1705,17 +1784,18 @@
       }
 
       document.querySelectorAll('[data-pub-cat]').forEach((btn) => {
-        btn.addEventListener('click', () => openPubCategory(btn.dataset.pubCat));
+        btn.addEventListener('click', () => openPubCategoryList(btn.dataset.pubCat));
       });
 
       document.getElementById('btnBackToPublishMenu').addEventListener('click', () => showScreen(screens.publish));
+      document.getElementById('btnBackToPubFormats').addEventListener('click', () => openPubCategoryList(pubConfig.category));
       document.getElementById('btnBackToPubUpload').addEventListener('click', () => showScreen(screens.pubUpload));
 
       document.getElementById('btnOpenPubNotice').addEventListener('click', () => {
-        const cfg = PUB_CATEGORIES[pubConfig.category] || PUB_CATEGORIES.music;
-        document.getElementById('pubNoticeTitle').textContent = cfg.noticeTitle;
-        document.getElementById('pubNoticeLead').textContent = cfg.noticeLead;
-        document.getElementById('pubNoticeList').innerHTML = cfg.noticeItems.map((t) => `<li>${t}</li>`).join('');
+        const item = pubConfig.item;
+        document.getElementById('pubNoticeTitle').textContent = item.noticeHead;
+        document.getElementById('pubNoticeLead').textContent = item.noticeFree;
+        document.getElementById('pubNoticeList').innerHTML = item.noticeSpecs.map((t) => `<li>${t}</li>`).join('');
         pubNoticeModal.classList.remove('hidden');
       });
       document.getElementById('btnClosePubNotice').addEventListener('click', () => pubNoticeModal.classList.add('hidden'));
@@ -1733,13 +1813,13 @@
         e.target.value = '';
         if (!rawFiles.length) return;
 
-        const cfg = PUB_CATEGORIES[pubConfig.category] || PUB_CATEGORIES.music;
+        const item = pubConfig.item;
         let files = rawFiles;
         let overLimit = false;
-        if (rawFiles.length > cfg.maxFiles) {
-          files = rawFiles.slice(0, cfg.maxFiles);
+        if (rawFiles.length > item.maxFiles) {
+          files = rawFiles.slice(0, item.maxFiles);
           overLimit = true;
-          document.getElementById('pubLimitText').textContent = cfg.limitMessage;
+          document.getElementById('pubLimitText').textContent = item.limitMessage;
         }
 
         Promise.all(
@@ -1775,7 +1855,18 @@
 
       document.getElementById('btnPubProcess').addEventListener('click', () => {
         pubDownloadStatus.textContent = '';
+        const primaryBtn = document.getElementById('btnPubDownloadPrimary');
+        primaryBtn.textContent = (pubConfig.item.primaryExt || 'PNG').toUpperCase();
         showScreen(screens.pubDone);
+      });
+
+      document.getElementById('btnPubDownloadPrimary').addEventListener('click', () => {
+        const out = buildPubExportCanvas();
+        const filename = `${pubConfig.category}_${pubConfig.preset.id}_${pubConfig.cropMode}.png`;
+        out.toBlob((blob) => {
+          if (blob) triggerBlobDownload(blob, filename);
+          pubDownloadStatus.textContent = `PNG скачан (${filename}).`;
+        }, 'image/png');
       });
 
       document.getElementById('btnPubDownloadJpg').addEventListener('click', () => {
@@ -1796,14 +1887,6 @@
         const filename = `${pubConfig.category}_${pubConfig.preset.id}_${pubConfig.cropMode}.jpg`;
         triggerBlobDownload(new Blob([canvasToJpegBytes(out, 0.88)], { type: 'image/jpeg' }), filename);
         pubDownloadStatus.textContent = `JPEG скачан (${filename}).`;
-      });
-
-      document.getElementById('btnPubDownloadPdf').addEventListener('click', () => {
-        const out = buildPubExportCanvas();
-        const filename = `${pubConfig.category}_${pubConfig.preset.id}_${pubConfig.cropMode}.pdf`;
-        const pdfBlob = buildPdfBlob(out, { wMm: 210, hMm: 210 * (out.height / out.width) });
-        triggerBlobDownload(pdfBlob, filename);
-        pubDownloadStatus.textContent = `PDF скачан (${filename}).`;
       });
 
       document.getElementById('btnPubStartOver').addEventListener('click', () => {
