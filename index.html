@@ -308,7 +308,9 @@
     }
     .modal {
       width: 100%;
-      max-width: 460px;
+      max-width: 520px;
+      max-height: 85dvh;
+      overflow-y: auto;
       background: #1a1a20;
       border: 1px solid #3c3c48;
       border-radius: 16px;
@@ -319,6 +321,22 @@
     }
     .modal h3 { margin: 0; font-size: 19px; }
     .modal p { margin: 0; font-size: 14px; line-height: 1.5; color: #d0d0dc; }
+    .detail-box {
+      border: 1px solid #2e2e38;
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #141418;
+      display: grid;
+      gap: 6px;
+    }
+    .detail-box.current {
+      border-color: #ff9a76;
+    }
+    .detail-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f4f4f6;
+    }
     .custom-fields {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -472,12 +490,27 @@
     </div>
   </section>
 
-  <!-- Модальное окно с подробностями о профиле -->
+  <!-- Модальное окно с подробностями о профилях для всех видов печати -->
   <div id="detailsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
       <h3 id="modalTitle">Что меняем при подготовке</h3>
-      <p id="modalBody1"></p>
-      <p id="modalBody2"></p>
+      <p id="modalSummary"></p>
+
+      <div id="detailDigital" class="detail-box">
+        <div class="detail-title">Цифровая печать (до 320 × 450 мм)</div>
+        <p>Переводим макет в CMYK и закладываем стандартный профиль FOGRA39 под типографские краски. Яркие экрановые оттенки — особенно красный и неоновый — на бумаге становятся спокойнее. В премиуме добавятся вылеты (2–5 мм).</p>
+      </div>
+
+      <div id="detailWide" class="detail-box">
+        <div class="detail-title">Широкоформатная печать (от 320 × 450 мм и свой размер по выбору)</div>
+        <p>Сохраняем рабочий RGB без грубого офисного CMYK-сжатия и закладываем настройки под плоттер/широкоформатный станок. Вылеты здесь обычно не нужны — важнее запас разрешения под дистанцию просмотра.</p>
+      </div>
+
+      <div class="detail-box">
+        <div class="detail-title">Скоро в премиуме: фотопечать, УФ, плоттер и пружина</div>
+        <p><strong>Фотолаб (глянец):</strong> профиль sRGB с мягкой компенсацией теней, сдерживанием контраста и пометкой «без автокоррекции» (плюс загрузка профиля конкретной точки). <strong>УФ-печать:</strong> маски под белый слой, лак и рельеф. <strong>Плоттер:</strong> авто-контур 3/5 мм. <strong>Пружина:</strong> отступ 12 мм с протяжкой крайнего ряда пикселей по краям.</p>
+      </div>
+
       <button id="btnCloseDetails" class="action-btn primary" type="button">Понятно</button>
     </div>
   </div>
@@ -651,8 +684,12 @@
 
         const noteEl = document.getElementById('colorNote');
         const swatchEl = document.getElementById('swatchDemo');
-        const body1 = document.getElementById('modalBody1');
-        const body2 = document.getElementById('modalBody2');
+        const summaryEl = document.getElementById('modalSummary');
+        const digitalBox = document.getElementById('detailDigital');
+        const wideBox = document.getElementById('detailWide');
+
+        digitalBox.classList.toggle('current', !isWide);
+        wideBox.classList.toggle('current', isWide);
 
         if (isWide) {
           noteEl.textContent =
@@ -661,10 +698,8 @@
             '<div class="swatch swatch-rgb">RGB</div>' +
             '<div class="swatch-arrow" aria-hidden="true">→</div>' +
             '<div class="swatch swatch-wide">WIDE RGB</div>';
-          body1.textContent =
-            'Выбран широкоформатный маршрут: сохраняем режим RGB без принудительного перевода в офисный CMYK.';
-          body2.textContent =
-            `Для ${prepConfig.label} (${Math.round(prepConfig.wMm)} × ${Math.round(prepConfig.hMm)} мм) закладывается профиль для широкоформатной печати.`;
+          summaryEl.textContent =
+            `Сейчас выбран формат ${prepConfig.label} (${Math.round(prepConfig.wMm)} × ${Math.round(prepConfig.hMm)} мм) — активен широкоформатный блок.`;
         } else {
           noteEl.textContent =
             'Бумага — не экран телефона! Готовим файл к печати, но цвета поменяются примерно так:';
@@ -672,10 +707,8 @@
             '<div class="swatch swatch-rgb">RGB</div>' +
             '<div class="swatch-arrow" aria-hidden="true">→</div>' +
             '<div class="swatch swatch-cmyk">CMYK</div>';
-          body1.textContent =
-            'Экраны светятся в RGB, а принтер и типография печатают красками в CMYK. Из-за этого яркие оттенки (особенно красный) на бумаге выглядят спокойнее.';
-          body2.textContent =
-            `Для ${prepConfig.label} (${Math.round(prepConfig.wMm)} × ${Math.round(prepConfig.hMm)} мм) закладываем перевод в CMYK и встраивание профиля FOGRA39.`;
+          summaryEl.textContent =
+            `Сейчас выбран формат ${prepConfig.label} (${Math.round(prepConfig.wMm)} × ${Math.round(prepConfig.hMm)} мм) — активен цифровой блок.`;
         }
 
         const ratio = prepConfig.wMm / prepConfig.hMm;
