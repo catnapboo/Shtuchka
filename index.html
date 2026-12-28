@@ -404,7 +404,7 @@
     }
     .modal {
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       background: #1a1a20;
       border: 1px solid #3c3c48;
       border-radius: 16px;
@@ -463,23 +463,17 @@
       cursor: pointer;
     }
     .pub-card:hover { border-color: #6b6b78; }
-    .notice-box {
+    .notice-strip {
       width: 100%;
-      text-align: left;
       display: grid;
       gap: 8px;
+      justify-items: center;
     }
     .notice-head {
       margin: 0;
       font-size: 16px;
       font-weight: 700;
       color: #ff9a76;
-    }
-    .notice-free {
-      margin: 0;
-      font-size: 14px;
-      line-height: 1.45;
-      color: #f4f4f6;
     }
     .preset-grid {
       width: 100%;
@@ -559,13 +553,11 @@
     <h2 id="pubTitle">Обложка релиза</h2>
 
     <div class="panel">
-      <div id="pubNoticeBlock" class="notice-box">
+      <div class="notice-strip">
         <p id="pubNoticeHead" class="notice-head"></p>
-        <p id="pubNoticeFree" class="notice-free"></p>
-        <ul id="pubNoticeSpecs" class="spec-list"></ul>
+        <button id="btnOpenPubNotice" class="link-btn" type="button">открыть свЕдения</button>
       </div>
       <div id="pubPresetWrap" class="preset-grid hidden"></div>
-      <button id="btnOpenPubNotice" class="link-btn" type="button">Открыть памятку отдельно</button>
     </div>
 
     <label class="upload-label" for="pubPhotoInput">
@@ -620,7 +612,8 @@
   <div id="pubNoticeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pubNoticeTitle">
     <div class="modal">
       <h3 id="pubNoticeTitle">Памятка</h3>
-      <p id="pubNoticeLead"></p>
+      <p id="pubNoticeFree"></p>
+      <p id="pubNoticeAvgHead" style="font-weight: 600; color: #f4f4f6;"></p>
       <ul id="pubNoticeList" class="spec-list"></ul>
       <button id="btnClosePubNotice" class="action-btn primary" type="button">Понятно</button>
     </div>
@@ -1527,11 +1520,13 @@
               limitMessage: 'Ахтунг! Для обложки релиза доступен только 1 файл за раз!',
               noticeHead: 'Ахтунг! Важные свЕдения, а не сведЕния',
               noticeFree: 'В бесплатной версии есть возможность только подготовить корректный размер для обложки и выгрузить в нужном расширении; в Pro — больше возможностей.',
+              noticeAvgHead: 'Усреднённые требования для популярных площадок',
               noticeSpecs: [
-                'Пропорции: строго 1:1 (квадрат), ориентир 3000×3000 px без апскейла из мелкого исходника.',
-                'Цветовое пространство: RGB / sRGB (без CMYK).',
-                'Усреднённые требования Spotify, Apple Music и Яндекс Музыки: без рамок, водяных знаков, сторонних логотипов и лишнего текста.',
-                'Расширения: площадки принимают PNG / JPG (и TIFF на доставке у части дистрибьюторов).'
+                'Пропорции: 1:1 (квадрат), ориентир от 3000×3000 px без апскейла из мелкого исходника.',
+                'Spotify (справка): 1:1, 640–10000 px по стороне, sRGB, 24-bit, без лишнего пересчёта; форматы TIFF / PNG / JPG.',
+                'Apple Music (справка): 1:1, RGB, рекомендуемый мастер от 3000×3000 px (в гайдах артистов встречаются 4000×4000 px); JPG / PNG.',
+                'Яндекс Музыка: финальные допуски и запреты (рамок, промо-текста, логотипов, водяных знаков) уточняются у дистрибьютора и в кабинете площадки.',
+                'Расширения: площадки принимают PNG / JPG (часть дистрибьюторов — TIFF на доставке).'
               ],
               primaryExt: 'png',
               presets: [],
@@ -1550,6 +1545,7 @@
               limitMessage: 'Ахтунг! Для бесплатной версии не больше 3х файлов за раз!',
               noticeHead: 'Правила витрины',
               noticeFree: 'В бесплатной версии — подгон под усреднённый размер карточки 3:4 и выгрузка.',
+              noticeAvgHead: 'Усреднённые требования для популярных площадок',
               noticeSpecs: [
                 'Базовая пропорция 3:4 для главного кадра и слайдов.',
                 'Детальные пресеты WB / Ozon / Яндекс Маркета и проверка запретов — в Pro.'
@@ -1571,6 +1567,7 @@
               limitMessage: 'Ахтунг! Для бесплатной версии не больше 3х файлов за раз!',
               noticeHead: 'Памятка по кропу',
               noticeFree: 'В бесплатной версии — усреднённые форматы, анти-«мыло» сжатие и нарезка на 3 части.',
+              noticeAvgHead: 'Усреднённые требования для популярных площадок',
               noticeSpecs: [
                 'Карусель режет один кадр на 3 равных фрагмента без шва.',
                 'Отдельные плашки по сетям и маски безопасных зон — в Pro.'
@@ -1596,6 +1593,7 @@
               limitMessage: 'Ахтунг! Для бесплатной версии не больше 3х файлов за раз!',
               noticeHead: 'Технические пометки',
               noticeFree: 'В бесплатной версии — базовый ресайз 1200×630 и выгрузка.',
+              noticeAvgHead: 'Усреднённые требования для популярных площадок',
               noticeSpecs: [
                 'Рекомендуемый кадр 1200×630 px с контролем веса.',
                 'Дополнительные пресеты — в Pro.'
@@ -1698,8 +1696,6 @@
 
         document.getElementById('pubTitle').textContent = item.label;
         document.getElementById('pubNoticeHead').textContent = item.noticeHead;
-        document.getElementById('pubNoticeFree').textContent = item.noticeFree;
-        document.getElementById('pubNoticeSpecs').innerHTML = item.noticeSpecs.map((t) => `<li>${t}</li>`).join('');
         document.getElementById('pubLimitHint').textContent =
           item.maxFiles === 1
             ? 'JPG, PNG или WebP · 1 файл за раз'
@@ -1794,7 +1790,8 @@
       document.getElementById('btnOpenPubNotice').addEventListener('click', () => {
         const item = pubConfig.item;
         document.getElementById('pubNoticeTitle').textContent = item.noticeHead;
-        document.getElementById('pubNoticeLead').textContent = item.noticeFree;
+        document.getElementById('pubNoticeFree').textContent = item.noticeFree;
+        document.getElementById('pubNoticeAvgHead').textContent = item.noticeAvgHead;
         document.getElementById('pubNoticeList').innerHTML = item.noticeSpecs.map((t) => `<li>${t}</li>`).join('');
         pubNoticeModal.classList.remove('hidden');
       });
