@@ -23,12 +23,22 @@
       gap: 20px;
       text-align: center;
     }
+    .screen.crop-fit {
+      height: calc(100dvh - 84px);
+      max-height: calc(100dvh - 84px);
+      gap: 10px;
+      grid-template-rows: auto minmax(0, 1fr);
+      overflow: hidden;
+    }
     .hidden { display: none !important; }
     h1, h2 {
       margin: 0;
       font-size: clamp(24px, 4vw, 34px);
       font-weight: 600;
       line-height: 1.25;
+    }
+    .screen.crop-fit h2 {
+      font-size: clamp(20px, 2.8vw, 26px);
     }
     .subtitle {
       margin: 8px 0 0;
@@ -183,6 +193,13 @@
       gap: 16px;
       justify-items: center;
     }
+    .screen.crop-fit .panel {
+      height: 100%;
+      min-height: 0;
+      padding: 14px 16px;
+      gap: 10px;
+      grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    }
     .color-note {
       margin: 0;
       font-size: 16px;
@@ -258,6 +275,10 @@
       font-size: 15px;
       font-weight: 600;
     }
+    .screen.crop-fit .crop-btn {
+      padding: 9px 10px;
+      font-size: 14px;
+    }
     .crop-btn.active {
       border-color: #ff9a76;
       background: #282324;
@@ -328,9 +349,18 @@
       border-color: #ff9a76;
       color: #ff9a76;
     }
+    .canvas-stage {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
     canvas {
       max-width: 100%;
-      max-height: 440px;
+      max-height: 100%;
+      width: auto;
       height: auto;
       border: 1px solid #444452;
       background: #fff;
@@ -502,7 +532,7 @@
   </section>
 
   <!-- Экран 5: Как обрезать / разместить -->
-  <section id="screenCrop" class="screen hidden" aria-label="Выбор обрезки">
+  <section id="screenCrop" class="screen crop-fit hidden" aria-label="Выбор обрезки">
     <button id="btnBackToUpload" class="back-btn back-top" type="button">← Заменить фото</button>
 
     <h2 id="cropTitle">Как разместить под формат?</h2>
@@ -531,9 +561,11 @@
 
       <div id="fileTabs" class="file-tabs" aria-label="Загруженные файлы"></div>
 
-      <canvas id="fmtCanvas" width="360" height="509"></canvas>
+      <div class="canvas-stage">
+        <canvas id="fmtCanvas" width="360" height="509"></canvas>
+      </div>
 
-      <button id="btnProcess" class="action-btn primary" type="button" style="width: 100%;">
+      <button id="btnProcess" class="action-btn primary" type="button" style="width: 100%; padding: 14px 20px;">
         Готово, собрать файл →
       </button>
     </div>
@@ -705,6 +737,12 @@
       function showScreen(target) {
         Object.values(screens).forEach((s) => s.classList.add('hidden'));
         target.classList.remove('hidden');
+        if (target === screens.crop) {
+          requestAnimationFrame(() => {
+            syncCanvasDimensions();
+            drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode);
+          });
+        }
       }
 
       function pickPhrase(list, storageKey) {
@@ -741,13 +779,22 @@
       function syncCanvasDimensions() {
         const { wMm, hMm } = getOrientedDimensions();
         const ratio = wMm / hMm;
-        const maxSide = 440;
-        if (ratio >= 1) {
-          canvas.width = maxSide;
-          canvas.height = Math.max(120, Math.round(maxSide / ratio));
+        const stage = canvas.parentElement;
+        const availW = stage && stage.clientWidth > 40 ? stage.clientWidth - 8 : 560;
+        const availH = stage && stage.clientHeight > 40 ? stage.clientHeight - 8 : 340;
+        const maxSide = Math.max(120, Math.min(availW, availH, 440));
+        let boxW = availW;
+        let boxH = availH;
+        if (boxW / boxH > ratio) {
+          boxW = Math.max(80, Math.round(boxH * ratio));
         } else {
-          canvas.height = maxSide;
-          canvas.width = Math.max(120, Math.round(maxSide * ratio));
+          boxH = Math.max(80, Math.round(boxW / ratio));
+        }
+        canvas.width = Math.min(boxW, Math.round(maxSide * (ratio >= 1 ? 1.4 : ratio)));
+        canvas.height = Math.max(80, Math.round(canvas.width / ratio));
+        if (canvas.height > boxH) {
+          canvas.height = boxH;
+          canvas.width = Math.max(80, Math.round(boxH * ratio));
         }
       }
 
@@ -1207,9 +1254,7 @@
         ).then((loaded) => {
           prepConfig.images = loaded;
           prepConfig.activeIndex = 0;
-          syncCanvasDimensions();
           renderFileTabs();
-          drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode);
           showScreen(screens.crop);
           if (overLimit) {
             limitModal.classList.remove('hidden');
@@ -1231,6 +1276,13 @@
         syncOrientationToggle();
         syncCanvasDimensions();
         drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode);
+      });
+
+      window.addEventListener('resize', () => {
+        if (!screens.crop.classList.contains('hidden')) {
+          syncCanvasDimensions();
+          drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode);
+        }
       });
 
       document.getElementById('btnProcess').addEventListener('click', () => {
