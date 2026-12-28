@@ -354,6 +354,15 @@
     </nav>
   </main>
 
+  <!-- Заглушка ветки «Выложить» -->
+  <section id="screenPublish" class="screen hidden" aria-label="Выложить макет">
+    <button id="btnBackFromPublish" class="back-btn back-top" type="button">← Назад</button>
+    <div class="panel" style="padding: 36px 24px;">
+      <h2>Выложить</h2>
+      <p class="subtitle" style="margin-top: 0;">Ветка для соцсетей, обложек и экранов пока в планах.</p>
+    </div>
+  </section>
+
   <!-- Экран 2: Выбор вида печати -->
   <section id="screenPrintKind" class="screen hidden" aria-label="Выбор вида печати">
     <button id="btnBackHome" class="back-btn back-top" type="button">← Назад</button>
@@ -384,8 +393,6 @@
         </div>
       </div>
     </div>
-
-    <div id="status" class="status">Пока выбран путь: —</div>
   </section>
 
   <!-- Экран 3: Выбор формата печати -->
@@ -545,7 +552,7 @@
 
       const BLOCKS_BY_KIND = {
         wide: [
-          { key: 'A', label: 'Форматы А (от А2)', items: ['A0', 'A1', 'A2'] },
+          { key: 'A', label: 'Форматы А', items: ['A0', 'A1', 'A2'] },
           { key: 'B', label: 'Форматы В', items: ['B0', 'B1', 'B2', 'B3'] }
         ],
         digital: [
@@ -568,6 +575,7 @@
 
       const screens = {
         home: document.getElementById('screenHome'),
+        publish: document.getElementById('screenPublish'),
         kind: document.getElementById('screenPrintKind'),
         formats: document.getElementById('screenPrintFormats'),
         upload: document.getElementById('screenUpload'),
@@ -577,7 +585,6 @@
       };
 
       const sectionsEl = document.getElementById('sections');
-      const statusEl = document.getElementById('status');
       const canvas = document.getElementById('fmtCanvas');
       const detailsModal = document.getElementById('detailsModal');
       const customModal = document.getElementById('customModal');
@@ -955,11 +962,10 @@
       });
 
       document.getElementById('btnPublish').addEventListener('click', () => {
-        statusEl.textContent = 'Ветка «Выложить» пока в планах.';
-        document.getElementById('kindSubtitle').textContent = pickPhrase(KIND_PHRASES, 'fm_kind_phrase');
-        showScreen(screens.kind);
+        showScreen(screens.publish);
       });
 
+      document.getElementById('btnBackFromPublish').addEventListener('click', () => showScreen(screens.home));
       document.getElementById('btnBackHome').addEventListener('click', () => showScreen(screens.home));
       document.getElementById('btnBackToKind').addEventListener('click', () => showScreen(screens.kind));
       document.getElementById('btnBackToFormats').addEventListener('click', () => showScreen(screens.formats));
