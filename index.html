@@ -245,11 +245,17 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
     }
+    .orientation-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
     @media (max-width: 600px) {
       .crop-grid { grid-template-columns: 1fr; }
     }
-    .crop-btn {
-      padding: 14px 12px;
+    .crop-btn, .orient-btn {
+      padding: 12px;
       border: 1px solid #32323a;
       border-radius: 12px;
       background: #1e1e24;
@@ -258,9 +264,29 @@
       font-size: 15px;
       font-weight: 600;
     }
-    .crop-btn.active {
+    .crop-btn.active, .orient-btn.active {
       border-color: #ff9a76;
       background: #282324;
+    }
+    .file-tabs {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    .file-tab {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #32323a;
+      background: #141418;
+      color: #d0d0dc;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .file-tab.active {
+      border-color: #ff9a76;
+      color: #ff9a76;
     }
     canvas {
       max-width: 100%;
@@ -295,6 +321,11 @@
       font-size: 13px;
       color: #9e9eb0;
       text-align: left;
+    }
+    .warn {
+      font-size: 13px;
+      color: #ff9a76;
+      text-align: center;
     }
 
     .modal-backdrop {
@@ -421,9 +452,11 @@
 
     <label class="upload-label" for="photoInput">
       <strong>+ Добавить изображение</strong>
-      <small>JPG, PNG или WebP</small>
-      <input id="photoInput" type="file" accept="image/*" hidden />
+      <small>JPG, PNG или WebP · до 3 файлов за раз</small>
+      <input id="photoInput" type="file" accept="image/*" multiple hidden />
     </label>
+
+    <div id="uploadWarning" class="warn hidden"></div>
   </section>
 
   <!-- Экран 5: Как обрезать / разместить -->
@@ -438,6 +471,13 @@
         <button class="crop-btn" type="button" data-crop="fit">Оставить белые поля</button>
         <button class="crop-btn" type="button" data-crop="crop">Вырезать</button>
       </div>
+
+      <div class="orientation-grid" role="group" aria-label="Ориентация листа">
+        <button class="orient-btn active" type="button" data-orientation="landscape">Альбомная</button>
+        <button class="orient-btn" type="button" data-orientation="portrait">Книжная</button>
+      </div>
+
+      <div id="fileTabs" class="file-tabs" aria-label="Загруженные файлы"></div>
 
       <canvas id="fmtCanvas" width="360" height="509"></canvas>
 
@@ -505,6 +545,8 @@
 
   <script>
     (function () {
+      const FREE_MAX_FILES = 3;
+
       const HERO_PHRASES = [
         'Куда макет держит путь?',
         'Загадка: есть два… пути подготовки макета',
@@ -565,12 +607,14 @@
         printKind: 'digital',
         id: 'A4',
         label: 'A4',
-        wMm: 210,
-        hMm: 297,
+        wMm: 297,
+        hMm: 210,
+        orientation: 'landscape', // 'landscape' | 'portrait'
         colorMode: 'CMYK',
         profile: 'FOGRA39',
         cropMode: 'stretch',
-        image: null
+        images: [],
+        activeIndex: 0
       };
 
       const screens = {
@@ -589,6 +633,8 @@
       const detailsModal = document.getElementById('detailsModal');
       const customModal = document.getElementById('customModal');
       const downloadStatus = document.getElementById('downloadStatus');
+      const uploadWarning = document.getElementById('uploadWarning');
+      const fileTabsEl = document.getElementById('fileTabs');
 
       let selectedId = null;
 
@@ -611,6 +657,28 @@
       }
 
       document.getElementById('headline').textContent = pickPhrase(HERO_PHRASES, 'fm_hero_phrase');
+
+      function getOrientedDimensions() {
+        const longSide = Math.max(prepConfig.wMm, prepConfig.hMm);
+        const shortSide = Math.min(prepConfig.wMm, prepConfig.hMm);
+        if (prepConfig.orientation === 'portrait') {
+          return { wMm: shortSide, hMm: longSide };
+        }
+        return { wMm: longSide, hMm: shortSide };
+      }
+
+      function syncCanvasDimensions() {
+        const { wMm, hMm } = getOrientedDimensions();
+        const ratio = wMm / hMm;
+        const maxSide = 440;
+        if (ratio >= 1) {
+          canvas.width = maxSide;
+          canvas.height = Math.max(120, Math.round(maxSide / ratio));
+        } else {
+          canvas.height = maxSide;
+          canvas.width = Math.max(120, Math.round(maxSide * ratio));
+        }
+      }
 
       function setPrintKind(kind) {
         prepConfig.printKind = kind;
@@ -639,8 +707,16 @@
         prepConfig.label = id === 'custom' ? `Свой (${Math.round(wMm)}×${Math.round(hMm)} мм)` : spec.label;
         prepConfig.wMm = wMm;
         prepConfig.hMm = hMm;
+        prepConfig.orientation = wMm >= hMm ? 'landscape' : 'portrait';
         prepConfig.colorMode = isWide ? 'RGB' : 'CMYK';
         prepConfig.profile = isWide ? 'Широкоформатный RGB' : 'FOGRA39';
+        syncOrientationButtons();
+      }
+
+      function syncOrientationButtons() {
+        document.querySelectorAll('.orient-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.orientation === prepConfig.orientation);
+        });
       }
 
       function updateUploadScreen() {
@@ -648,6 +724,8 @@
         document.getElementById('uploadTitle').textContent = `${prepConfig.label} — ${isWide ? 'широкоформатная' : 'цифровая'}`;
         document.getElementById('cropTitle').textContent = `Как разместить под ${prepConfig.label}?`;
         document.getElementById('loadingText').textContent = `Готовим файл ${prepConfig.label}…`;
+        uploadWarning.classList.add('hidden');
+        uploadWarning.textContent = '';
 
         const noteEl = document.getElementById('colorNote');
         const swatchEl = document.getElementById('swatchDemo');
@@ -681,15 +759,7 @@
             'Когда цвета смешиваются из других красок на бумаге, результат получается немного иначе — особенно в ярких и кислотных тонах.';
         }
 
-        const ratio = prepConfig.wMm / prepConfig.hMm;
-        const maxSide = 440;
-        if (ratio >= 1) {
-          canvas.width = maxSide;
-          canvas.height = Math.max(120, Math.round(maxSide / ratio));
-        } else {
-          canvas.height = maxSide;
-          canvas.width = Math.max(120, Math.round(maxSide * ratio));
-        }
+        syncCanvasDimensions();
       }
 
       function drawImageOnCanvas(targetCanvas, img, mode) {
@@ -719,6 +789,27 @@
         }
       }
 
+      function renderFileTabs() {
+        fileTabsEl.innerHTML = '';
+        if (prepConfig.images.length <= 1) return;
+        prepConfig.images.forEach((item, idx) => {
+          const tab = document.createElement('button');
+          tab.type = 'button';
+          tab.className = 'file-tab' + (idx === prepConfig.activeIndex ? ' active' : '');
+          tab.textContent = `${idx + 1}. ${item.name}`;
+          tab.addEventListener('click', () => {
+            prepConfig.activeIndex = idx;
+            renderFileTabs();
+            drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode);
+          });
+          fileTabsEl.appendChild(tab);
+        });
+      }
+
+      function getActiveImage() {
+        return prepConfig.images[prepConfig.activeIndex]?.img || null;
+      }
+
       function triggerBlobDownload(blob, filename) {
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -732,7 +823,8 @@
       }
 
       function renderExportCanvas() {
-        const ratio = prepConfig.wMm / prepConfig.hMm;
+        const { wMm, hMm } = getOrientedDimensions();
+        const ratio = wMm / hMm;
         const base = prepConfig.printKind === 'wide' ? 1800 : 1240;
         const out = document.createElement('canvas');
         if (ratio >= 1) {
@@ -742,7 +834,7 @@
           out.height = base;
           out.width = Math.max(200, Math.round(base * ratio));
         }
-        drawImageOnCanvas(out, prepConfig.image, prepConfig.cropMode);
+        drawImageOnCanvas(out, getActiveImage(), prepConfig.cropMode);
         return out;
       }
 
@@ -758,12 +850,13 @@
       }
 
       function buildPdfBlob(targetCanvas) {
+        const { wMm, hMm } = getOrientedDimensions();
         const jpgBytes = canvasToJpegBytes(targetCanvas, 0.92);
         const w = targetCanvas.width;
         const h = targetCanvas.height;
         const mmToPt = 2.83464567;
-        const pageW = (prepConfig.wMm * mmToPt).toFixed(2);
-        const pageH = (prepConfig.hMm * mmToPt).toFixed(2);
+        const pageW = (wMm * mmToPt).toFixed(2);
+        const pageH = (hMm * mmToPt).toFixed(2);
 
         const enc = new TextEncoder();
         const parts = [];
@@ -1010,20 +1103,40 @@
       });
 
       document.getElementById('photoInput').addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            prepConfig.image = img;
-            drawImageOnCanvas(canvas, prepConfig.image, prepConfig.cropMode);
-            showScreen(screens.crop);
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
+        const rawFiles = Array.from(e.target.files || []);
         e.target.value = '';
+        if (!rawFiles.length) return;
+
+        let files = rawFiles;
+        if (rawFiles.length > FREE_MAX_FILES) {
+          files = rawFiles.slice(0, FREE_MAX_FILES);
+          uploadWarning.textContent = `В бесплатной версии можно добавить до ${FREE_MAX_FILES} изображений за раз — взял первые ${FREE_MAX_FILES}. В Pro будет до 50.`;
+          uploadWarning.classList.remove('hidden');
+        } else {
+          uploadWarning.classList.add('hidden');
+        }
+
+        Promise.all(
+          files.map(
+            (file) =>
+              new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                  const img = new Image();
+                  img.onload = () => resolve({ name: file.name, img });
+                  img.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+              })
+          )
+        ).then((loaded) => {
+          prepConfig.images = loaded;
+          prepConfig.activeIndex = 0;
+          syncCanvasDimensions();
+          renderFileTabs();
+          drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode);
+          showScreen(screens.crop);
+        });
       });
 
       document.querySelectorAll('.crop-btn').forEach((btn) => {
@@ -1031,7 +1144,16 @@
           document.querySelectorAll('.crop-btn').forEach((b) => b.classList.remove('active'));
           btn.classList.add('active');
           prepConfig.cropMode = btn.dataset.crop;
-          drawImageOnCanvas(canvas, prepConfig.image, prepConfig.cropMode);
+          drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode);
+        });
+      });
+
+      document.querySelectorAll('.orient-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          prepConfig.orientation = btn.dataset.orientation;
+          syncOrientationButtons();
+          syncCanvasDimensions();
+          drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode);
         });
       });
 
@@ -1045,7 +1167,7 @@
 
       document.getElementById('btnDownloadJpg').addEventListener('click', () => {
         const out = renderExportCanvas();
-        const filename = `${prepConfig.id}_${prepConfig.cropMode}.jpg`;
+        const filename = `${prepConfig.id}_${prepConfig.orientation}_${prepConfig.cropMode}.jpg`;
 
         if (out.toBlob) {
           out.toBlob(
@@ -1070,14 +1192,15 @@
 
       document.getElementById('btnDownloadPdf').addEventListener('click', () => {
         const out = renderExportCanvas();
-        const filename = `${prepConfig.id}_${prepConfig.cropMode}.pdf`;
+        const filename = `${prepConfig.id}_${prepConfig.orientation}_${prepConfig.cropMode}.pdf`;
         const pdfBlob = buildPdfBlob(out);
         triggerBlobDownload(pdfBlob, filename);
         downloadStatus.textContent = `PDF скачан (${filename}, ${prepConfig.profile}).`;
       });
 
       document.getElementById('btnStartOver').addEventListener('click', () => {
-        prepConfig.image = null;
+        prepConfig.images = [];
+        prepConfig.activeIndex = 0;
         showScreen(screens.upload);
       });
     })();
