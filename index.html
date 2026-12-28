@@ -245,16 +245,10 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
     }
-    .orientation-grid {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
     @media (max-width: 600px) {
       .crop-grid { grid-template-columns: 1fr; }
     }
-    .crop-btn, .orient-btn {
+    .crop-btn {
       padding: 12px;
       border: 1px solid #32323a;
       border-radius: 12px;
@@ -264,10 +258,56 @@
       font-size: 15px;
       font-weight: 600;
     }
-    .crop-btn.active, .orient-btn.active {
+    .crop-btn.active {
       border-color: #ff9a76;
       background: #282324;
     }
+
+    /* Тумблер ориентации с бегунком влево/вправо */
+    .orient-wrap {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .orient-label {
+      font-size: 14px;
+      color: #9e9eb0;
+      user-select: none;
+      transition: color 0.18s ease;
+    }
+    .orient-label.active {
+      color: #f4f4f6;
+      font-weight: 600;
+    }
+    .orient-switch {
+      position: relative;
+      width: 68px;
+      height: 36px;
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid #484856;
+      background: #141418;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .orient-switch:hover {
+      border-color: #7c7c90;
+    }
+    .orient-thumb {
+      display: block;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #ff9a76;
+      transform: translateX(0);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .orient-switch[aria-checked="true"] .orient-thumb {
+      transform: translateX(32px);
+    }
+
     .file-tabs {
       width: 100%;
       display: flex;
@@ -322,16 +362,11 @@
       color: #9e9eb0;
       text-align: left;
     }
-    .warn {
-      font-size: 13px;
-      color: #ff9a76;
-      text-align: center;
-    }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(0, 0, 0, 0.72);
       display: grid;
       place-items: center;
       padding: 20px;
@@ -339,7 +374,7 @@
     }
     .modal {
       width: 100%;
-      max-width: 460px;
+      max-width: 500px;
       background: #1a1a20;
       border: 1px solid #3c3c48;
       border-radius: 16px;
@@ -349,7 +384,16 @@
       text-align: left;
     }
     .modal h3 { margin: 0; font-size: 19px; }
-    .modal p { margin: 0; font-size: 14px; line-height: 1.48; color: #d0d0dc; }
+    .modal p { margin: 0; font-size: 14px; line-height: 1.5; color: #d0d0dc; }
+    .spec-list {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 6px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #dcdce8;
+    }
     .custom-fields {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -455,8 +499,6 @@
       <small>JPG, PNG или WebP · до 3 файлов за раз</small>
       <input id="photoInput" type="file" accept="image/*" multiple hidden />
     </label>
-
-    <div id="uploadWarning" class="warn hidden"></div>
   </section>
 
   <!-- Экран 5: Как обрезать / разместить -->
@@ -472,9 +514,19 @@
         <button class="crop-btn" type="button" data-crop="crop">Вырезать</button>
       </div>
 
-      <div class="orientation-grid" role="group" aria-label="Ориентация листа">
-        <button class="orient-btn active" type="button" data-orientation="landscape">Альбомная</button>
-        <button class="orient-btn" type="button" data-orientation="portrait">Книжная</button>
+      <div class="orient-wrap">
+        <span id="labelLandscape" class="orient-label active">Альбомная</span>
+        <button
+          id="orientToggle"
+          class="orient-switch"
+          type="button"
+          role="switch"
+          aria-checked="false"
+          aria-label="Переключить ориентацию: альбомная или книжная"
+        >
+          <span class="orient-thumb" aria-hidden="true"></span>
+        </button>
+        <span id="labelPortrait" class="orient-label">Книжная</span>
       </div>
 
       <div id="fileTabs" class="file-tabs" aria-label="Загруженные файлы"></div>
@@ -512,13 +564,22 @@
     </div>
   </section>
 
-  <!-- Модальное окно с подробностями о выбранном виде печати -->
+  <!-- Модальное окно с технической информацией о вносимых изменениях -->
   <div id="detailsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
-      <h3 id="modalTitle">Что меняем при подготовке</h3>
-      <p id="modalBody1"></p>
-      <p id="modalBody2"></p>
+      <h3 id="modalTitle">Технический регламент подготовки</h3>
+      <p id="modalLead"></p>
+      <ul id="modalSpecs" class="spec-list"></ul>
       <button id="btnCloseDetails" class="action-btn primary" type="button">вау… это реально круто</button>
+    </div>
+  </div>
+
+  <!-- Всплывающее предупреждение при превышении лимита файлов -->
+  <div id="limitModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="limitTitle">
+    <div class="modal">
+      <h3 id="limitTitle">Ограничение бесплатной версии</h3>
+      <p>Ахтунг! Для бесплатной версии не больше 3х файлов за раз!</p>
+      <button id="btnCloseLimit" class="action-btn primary" type="button">Понятно</button>
     </div>
   </div>
 
@@ -609,7 +670,7 @@
         label: 'A4',
         wMm: 297,
         hMm: 210,
-        orientation: 'landscape', // 'landscape' | 'portrait'
+        orientation: 'landscape',
         colorMode: 'CMYK',
         profile: 'FOGRA39',
         cropMode: 'stretch',
@@ -631,10 +692,13 @@
       const sectionsEl = document.getElementById('sections');
       const canvas = document.getElementById('fmtCanvas');
       const detailsModal = document.getElementById('detailsModal');
+      const limitModal = document.getElementById('limitModal');
       const customModal = document.getElementById('customModal');
       const downloadStatus = document.getElementById('downloadStatus');
-      const uploadWarning = document.getElementById('uploadWarning');
       const fileTabsEl = document.getElementById('fileTabs');
+      const orientToggle = document.getElementById('orientToggle');
+      const labelLandscape = document.getElementById('labelLandscape');
+      const labelPortrait = document.getElementById('labelPortrait');
 
       let selectedId = null;
 
@@ -665,6 +729,13 @@
           return { wMm: shortSide, hMm: longSide };
         }
         return { wMm: longSide, hMm: shortSide };
+      }
+
+      function syncOrientationToggle() {
+        const isPortrait = prepConfig.orientation === 'portrait';
+        orientToggle.setAttribute('aria-checked', String(isPortrait));
+        labelLandscape.classList.toggle('active', !isPortrait);
+        labelPortrait.classList.toggle('active', isPortrait);
       }
 
       function syncCanvasDimensions() {
@@ -710,28 +781,21 @@
         prepConfig.orientation = wMm >= hMm ? 'landscape' : 'portrait';
         prepConfig.colorMode = isWide ? 'RGB' : 'CMYK';
         prepConfig.profile = isWide ? 'Широкоформатный RGB' : 'FOGRA39';
-        syncOrientationButtons();
-      }
-
-      function syncOrientationButtons() {
-        document.querySelectorAll('.orient-btn').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.orientation === prepConfig.orientation);
-        });
+        syncOrientationToggle();
       }
 
       function updateUploadScreen() {
         const isWide = prepConfig.printKind === 'wide';
+        const { wMm, hMm } = getOrientedDimensions();
         document.getElementById('uploadTitle').textContent = `${prepConfig.label} — ${isWide ? 'широкоформатная' : 'цифровая'}`;
         document.getElementById('cropTitle').textContent = `Как разместить под ${prepConfig.label}?`;
         document.getElementById('loadingText').textContent = `Готовим файл ${prepConfig.label}…`;
-        uploadWarning.classList.add('hidden');
-        uploadWarning.textContent = '';
 
         const noteEl = document.getElementById('colorNote');
         const swatchEl = document.getElementById('swatchDemo');
         const modalTitle = document.getElementById('modalTitle');
-        const body1 = document.getElementById('modalBody1');
-        const body2 = document.getElementById('modalBody2');
+        const modalLead = document.getElementById('modalLead');
+        const modalSpecs = document.getElementById('modalSpecs');
 
         if (isWide) {
           noteEl.textContent =
@@ -740,11 +804,14 @@
             '<div class="swatch swatch-rgb">RGB</div>' +
             '<div class="swatch-arrow" aria-hidden="true">→</div>' +
             '<div class="swatch swatch-wide">WIDE RGB</div>';
-          modalTitle.textContent = 'Широкоформатная печать';
-          body1.textContent =
-            'Обычно это струйная печать: капли ложатся на рулон или лист, поэтому плотность и блеск зависят от носителя.';
-          body2.textContent =
-            'Оставляем мягкий профиль под широкоформат — без грубого офисного пересчёта, но оттенки всё равно выглядят чуть иначе, чем на светящемся экране.';
+          modalTitle.textContent = 'Регламент: широкоформатная печать';
+          modalLead.textContent =
+            `Целевой формат ${Math.round(wMm)} × ${Math.round(hMm)} мм. Принудительная цветоделённая конвертация в CMYK не применяется.`;
+          modalSpecs.innerHTML =
+            '<li>Цветовое пространство: RGB (сохранение широкого охвата для струйных/сольвентных/УФ-плоттеров).</li>' +
+            '<li>Профиль FOGRA39 не внедряется, чтобы избежать нецелевого клиппинга хроматических каналов.</li>' +
+            '<li>Геометрия PDF MediaBox задаётся в пунктах (1 мм = 2.8346 pt) по выбранной ориентации.</li>' +
+            '<li>Вылеты за обрез (bleed) в базовом профиле не добавляются.</li>';
         } else {
           noteEl.textContent =
             'Бумага — не экран телефона! Готовим файл к печати, но цвета поменяются примерно так:';
@@ -752,11 +819,14 @@
             '<div class="swatch swatch-rgb">RGB</div>' +
             '<div class="swatch-arrow" aria-hidden="true">→</div>' +
             '<div class="swatch swatch-cmyk">CMYK</div>';
-          modalTitle.textContent = 'Цифровая печать';
-          body1.textContent =
-            'RGB — это красный, зелёный и голубой свет, а CMYK — циан, маджента, жёлтый и чёрный.';
-          body2.textContent =
-            'Когда цвета смешиваются из других красок на бумаге, результат получается немного иначе — особенно в ярких и кислотных тонах.';
+          modalTitle.textContent = 'Регламент: цифровая печать';
+          modalLead.textContent =
+            `Целевой формат ${Math.round(wMm)} × ${Math.round(hMm)} мм (в пределах SRA3 320 × 450 мм). Расчёт ориентирован на офсетный/цифровой стандарт FOGRA39.`;
+          modalSpecs.innerHTML =
+            '<li>Цветовая модель: CMYK (перевод из аддитивного RGB в субтрактивный синтез C/M/Y/K).</li>' +
+            '<li>Целевой профиль: FOGRA39 (ISO Coated v2) — компрессия насыщенных RGB-зон (красный, синий, неон) в допустимый охват бумаги.</li>' +
+            '<li>Контроль суммарного краскопереноса (TAC) на уровне типографских норм для предотвращения отмарывания.</li>' +
+            '<li>Формирование MediaBox в PDF по пересчёту мм → pt (2.83464567) с учётом ориентации.</li>';
         }
 
         syncCanvasDimensions();
@@ -1077,6 +1147,13 @@
         if (e.target === detailsModal) detailsModal.classList.add('hidden');
       });
 
+      document.getElementById('btnCloseLimit').addEventListener('click', () => {
+        limitModal.classList.add('hidden');
+      });
+      limitModal.addEventListener('click', (e) => {
+        if (e.target === limitModal) limitModal.classList.add('hidden');
+      });
+
       document.getElementById('btnCancelCustom').addEventListener('click', () => {
         customModal.classList.add('hidden');
       });
@@ -1108,12 +1185,10 @@
         if (!rawFiles.length) return;
 
         let files = rawFiles;
+        let overLimit = false;
         if (rawFiles.length > FREE_MAX_FILES) {
           files = rawFiles.slice(0, FREE_MAX_FILES);
-          uploadWarning.textContent = `В бесплатной версии можно добавить до ${FREE_MAX_FILES} изображений за раз — взял первые ${FREE_MAX_FILES}. В Pro будет до 50.`;
-          uploadWarning.classList.remove('hidden');
-        } else {
-          uploadWarning.classList.add('hidden');
+          overLimit = true;
         }
 
         Promise.all(
@@ -1136,6 +1211,9 @@
           renderFileTabs();
           drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode);
           showScreen(screens.crop);
+          if (overLimit) {
+            limitModal.classList.remove('hidden');
+          }
         });
       });
 
@@ -1148,13 +1226,11 @@
         });
       });
 
-      document.querySelectorAll('.orient-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          prepConfig.orientation = btn.dataset.orientation;
-          syncOrientationButtons();
-          syncCanvasDimensions();
-          drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode);
-        });
+      orientToggle.addEventListener('click', () => {
+        prepConfig.orientation = prepConfig.orientation === 'portrait' ? 'landscape' : 'portrait';
+        syncOrientationToggle();
+        syncCanvasDimensions();
+        drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode);
       });
 
       document.getElementById('btnProcess').addEventListener('click', () => {
