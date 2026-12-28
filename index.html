@@ -3,18 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FormatMaster — живой арт-слой</title>
+  <title>FormatMaster — candy apple surreal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bone: #f7f3eb;
-      --ink: #17151c;
-      --muted: #5b5768;
-      --uno: #d81e2a;
-      --rose: #ff4b93;
-      --coral: #ff7a45;
-      --aqua: #24d2e6;
-      --chartreuse: #d7f24d;
-      --iris: #5b5ce6;
+      --paper: #ffffff;
+      --ink: #121318;
+      --muted: #525666;
+      --cad: #2b6ce6;
+      --candy-red: #e3192b;
+      --candy-gloss: #ff5b6e;
+      --apple-green: #7ad628;
+      --lemon: #ffe228;
+      --berry: #e6276d;
+      --aqua: #1bc8df;
     }
 
     * { box-sizing: border-box; }
@@ -23,79 +27,88 @@
       min-height: 100dvh;
       display: grid;
       place-items: center;
-      padding: 78px 22px 40px;
-      background: var(--bone);
+      padding: 76px 22px 42px;
+      background: var(--paper);
       color: var(--ink);
-      font-family: "Georgia", "Times New Roman", serif;
+      font-family: "Syne", "Futura", "Century Gothic", sans-serif;
       overflow-x: hidden;
       position: relative;
-      transition: background 0.35s ease;
+      transition: background 0.3s ease;
     }
 
-    /* Органические пятна вместо сеток и рамок */
-    body::before,
-    body::after {
-      content: "";
-      position: fixed;
-      pointer-events: none;
-      z-index: 0;
-      filter: blur(42px);
-      opacity: 0.52;
-      transition: all 0.45s ease;
-    }
-    body::before {
-      width: 44vw;
-      height: 36vw;
-      top: -10vw;
-      left: -8vw;
-      border-radius: 63% 37% 54% 46% / 44% 58% 42% 56%;
-      background: radial-gradient(circle at 30% 30%, var(--rose), var(--coral) 68%, transparent);
-    }
-    body::after {
-      width: 48vw;
-      height: 38vw;
-      right: -10vw;
-      bottom: -12vw;
-      border-radius: 42% 58% 36% 64% / 59% 38% 62% 41%;
-      background: radial-gradient(circle at 65% 65%, var(--aqua), var(--chartreuse) 65%, transparent);
-    }
-
-    body.theme-publish::before {
-      background: radial-gradient(circle at 40% 40%, var(--iris), var(--rose) 70%, transparent);
-      transform: translate(8vw, 6vh) rotate(25deg);
-    }
-    body.theme-pub-formats::before {
-      background: radial-gradient(circle at 35% 35%, var(--uno), var(--coral) 72%, transparent);
-      transform: translate(-4vw, 12vh) rotate(-20deg);
-    }
-    body.theme-pub-upload::after {
-      background: radial-gradient(circle at 50% 50%, var(--chartreuse), var(--aqua) 70%, transparent);
-      transform: translate(-10vw, -8vh);
-    }
-    body.theme-pub-done::before {
-      opacity: 0.72;
-      background: radial-gradient(circle at 30% 30%, var(--chartreuse), var(--rose) 75%, transparent);
-    }
-    body.theme-print::before {
-      background: radial-gradient(circle at 30% 30%, var(--uno), var(--rose) 70%, transparent);
-    }
-
-    /* Тонкий свободный росчерк позади контента */
-    .scrawl-layer {
+    /* Тонкие пересекающиеся bounding-box линии как на референсе */
+    .cad-web {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 1;
-      opacity: 0.42;
+      z-index: 0;
     }
+
+    /* Сюр-объекты: пиксельные/блюр-пятна «карамельного яблока» */
+    .surreal-blobs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 44% 56% 61% 39% / 47% 38% 62% 53%;
+      filter: blur(18px);
+      opacity: 0.72;
+      transition: transform 0.5s ease, filter 0.4s ease;
+    }
+    .blob-apple {
+      width: 240px;
+      height: 220px;
+      top: 9%;
+      left: 6%;
+      background: radial-gradient(circle at 32% 28%, #ff9aa6 0%, var(--candy-red) 56%, #7d0614 100%);
+      box-shadow: inset -18px -22px 34px rgba(35, 0, 8, 0.35);
+    }
+    .blob-lime {
+      width: 210px;
+      height: 190px;
+      top: 16%;
+      right: 9%;
+      background: radial-gradient(circle at 35% 30%, #e7ff75 0%, var(--apple-green) 62%, #2f7a0b 100%);
+      border-radius: 58% 42% 37% 63% / 44% 59% 41% 56%;
+    }
+    .blob-aqua {
+      width: 260px;
+      height: 200px;
+      bottom: 8%;
+      left: 12%;
+      background: radial-gradient(circle at 30% 35%, #b6f8ff 0%, var(--aqua) 60%, #116f8a 100%);
+      border-radius: 39% 61% 52% 48% / 62% 36% 64% 38%;
+    }
+    .blob-berry {
+      width: 220px;
+      height: 220px;
+      bottom: 11%;
+      right: 7%;
+      background: radial-gradient(circle at 38% 30%, var(--lemon) 0%, var(--berry) 58%, #6d0b37 100%);
+      filter: blur(26px);
+      opacity: 0.55;
+    }
+    .pixel-shard {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      image-rendering: pixelated;
+      opacity: 0.65;
+    }
+    .shard-1 { top: 28%; left: 22%; background: var(--lemon); box-shadow: 14px 0 var(--candy-red), 14px 14px var(--apple-green), 0 28px var(--cad); }
+    .shard-2 { bottom: 26%; right: 20%; background: var(--aqua); box-shadow: -14px 0 var(--berry), 0 -14px var(--lemon); }
 
     .screen {
       width: 100%;
-      max-width: 720px;
+      max-width: 740px;
       display: grid;
-      gap: 28px;
+      gap: 24px;
       position: relative;
       z-index: 2;
     }
@@ -110,12 +123,11 @@
 
     h1, h2 {
       margin: 0;
-      font-family: "Arial Narrow", "Helvetica Neue", sans-serif;
-      font-size: clamp(32px, 5.6vw, 56px);
+      font-family: "Syne", sans-serif;
+      font-size: clamp(30px, 5.4vw, 54px);
       font-weight: 800;
       line-height: 0.96;
-      letter-spacing: -0.03em;
-      text-transform: uppercase;
+      letter-spacing: -0.035em;
     }
     .screen.crop-fit h2 {
       font-size: clamp(22px, 3vw, 30px);
@@ -123,118 +135,124 @@
     .subtitle {
       margin: 10px 0 0;
       color: var(--muted);
-      font-family: "Georgia", serif;
-      font-style: italic;
-      font-size: 16px;
-      line-height: 1.45;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 13px;
+      line-height: 1.5;
     }
 
-    /* Главный экран: открытый воздух, без рамок-коробок */
-    .hero-flow {
-      display: grid;
-      gap: 34px;
-      padding: 12px 0;
+    /* Рамка выделения с ручками как в референсе */
+    .sel-box {
+      position: relative;
+      border: 1px solid var(--cad);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
+      padding: 28px 26px;
     }
-    .kicker {
-      font-family: "Courier New", monospace;
-      font-size: 12px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--uno);
+    .sel-box::before,
+    .sel-box::after,
+    .sel-handles::before,
+    .sel-handles::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      background: #fff;
+      border: 1px solid var(--cad);
+    }
+    .sel-box::before { top: -4px; left: -4px; }
+    .sel-box::after { top: -4px; right: -4px; }
+    .sel-handles {
+      position: relative;
+      display: grid;
+      gap: 28px;
+    }
+    .sel-handles::before { bottom: -32px; left: -30px; }
+    .sel-handles::after { bottom: -32px; right: -30px; }
+
+    .idx-tag {
+      font-family: "Silkscreen", "IBM Plex Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--cad);
       margin-bottom: 10px;
     }
 
     .paths {
       display: flex;
       flex-wrap: wrap;
-      gap: 18px 26px;
-      align-items: baseline;
+      gap: 16px 20px;
+      align-items: center;
     }
 
     .path-btn {
       appearance: none;
-      border: none;
-      background: transparent;
-      padding: 10px 4px;
+      border: 1px solid var(--cad);
+      background: linear-gradient(145deg, #ffffff 0%, #fff1f3 100%);
       color: var(--ink);
-      font-family: "Arial Narrow", "Helvetica Neue", sans-serif;
-      font-size: clamp(26px, 4vw, 38px);
+      padding: 15px 24px;
+      font-family: "Syne", sans-serif;
+      font-size: clamp(20px, 3vw, 28px);
       font-weight: 800;
-      text-transform: uppercase;
       letter-spacing: -0.02em;
       cursor: pointer;
-      position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      transition: transform 0.18s ease, color 0.18s ease;
+      gap: 12px;
+      position: relative;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
-    .path-btn::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 2px;
-      height: 7px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--rose), var(--coral));
-      opacity: 0.72;
-      z-index: -1;
-      transition: height 0.18s ease, opacity 0.18s ease;
-    }
-    .path-btn:last-child::after {
-      background: linear-gradient(90deg, var(--uno), var(--chartreuse));
+    .path-btn:last-child {
+      background: linear-gradient(145deg, var(--candy-red) 0%, var(--berry) 78%, var(--lemon) 180%);
+      color: #fff;
+      border-color: var(--ink);
     }
     .path-btn:hover {
-      transform: translateY(-2px) rotate(-1deg);
-      color: var(--uno);
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0 var(--apple-green);
     }
-    .path-btn:hover::after {
-      height: 14px;
-      opacity: 0.9;
+    .glyph {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 14px;
+      font-weight: 600;
     }
 
     .action-btn {
       appearance: none;
-      border: none;
-      border-radius: 999px;
-      padding: 14px 24px;
-      background: linear-gradient(120deg, var(--uno), var(--rose));
+      border: 1px solid var(--ink);
+      padding: 13px 22px;
+      background: linear-gradient(135deg, var(--candy-red), var(--berry));
       color: #fff;
-      font-family: "Arial Narrow", "Helvetica Neue", sans-serif;
-      font-size: 16px;
+      font-family: "Syne", sans-serif;
+      font-size: 14px;
       font-weight: 800;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       cursor: pointer;
-      transition: transform 0.15s ease, filter 0.15s ease;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     .action-btn:hover {
-      transform: translateY(-2px);
-      filter: saturate(1.18);
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--apple-green);
     }
     .action-btn.primary {
-      background: linear-gradient(115deg, var(--ink), var(--iris) 65%, var(--rose));
+      background: linear-gradient(125deg, var(--ink) 0%, var(--candy-red) 68%, var(--lemon) 145%);
       color: #fff;
     }
 
     .back-btn {
       appearance: none;
-      border: none;
-      background: rgba(255, 255, 255, 0.55);
-      backdrop-filter: blur(8px);
-      border-radius: 999px;
-      padding: 8px 14px;
+      border: 1px solid var(--cad);
+      background: rgba(255, 255, 255, 0.88);
+      padding: 7px 13px;
       color: var(--ink);
-      font-family: "Georgia", serif;
-      font-style: italic;
-      font-size: 14px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
       cursor: pointer;
-      transition: background 0.15s ease, transform 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease;
     }
     .back-btn:hover {
-      background: var(--chartreuse);
-      transform: translateX(-2px);
+      background: var(--apple-green);
+      color: var(--ink);
     }
     .back-top {
       position: fixed;
@@ -243,94 +261,96 @@
       z-index: 40;
     }
 
-    /* Категории «Выложить» — свободные пятна-кнопки без прямоугольников */
+    /* Категории «Выложить» — сюр-карточки с ручками CAD */
     .pub-menu {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px 22px;
-      align-items: center;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 560px) {
+      .pub-menu { grid-template-columns: 1fr; }
     }
     .pub-card {
       appearance: none;
-      border: none;
-      padding: 22px 30px;
-      border-radius: 62% 38% 55% 45% / 47% 58% 42% 53%;
-      background: radial-gradient(circle at 25% 25%, #fff, rgba(255, 75, 147, 0.28));
+      border: 1px solid var(--cad);
+      padding: 22px 20px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.92), rgba(255, 91, 110, 0.14));
       color: var(--ink);
-      font-family: "Arial Narrow", "Helvetica Neue", sans-serif;
-      font-size: 24px;
+      font-family: "Syne", sans-serif;
+      font-size: 22px;
       font-weight: 800;
-      text-transform: uppercase;
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
       cursor: pointer;
-      transition: transform 0.2s ease, border-radius 0.35s ease;
+      position: relative;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
-    .pub-card:nth-child(2) {
-      border-radius: 38% 62% 41% 59% / 56% 36% 64% 44%;
-      background: radial-gradient(circle at 75% 30%, #fff, rgba(36, 210, 230, 0.36));
-    }
-    .pub-card:nth-child(3) {
-      border-radius: 53% 47% 35% 65% / 42% 62% 38% 58%;
-      background: radial-gradient(circle at 30% 75%, #fff, rgba(215, 242, 77, 0.48));
-    }
-    .pub-card:nth-child(4) {
-      border-radius: 46% 54% 63% 37% / 60% 41% 59% 40%;
-      background: radial-gradient(circle at 70% 70%, #fff, rgba(255, 122, 69, 0.34));
+    .pub-card:nth-child(2) { background: linear-gradient(155deg, rgba(255, 255, 255, 0.92), rgba(122, 214, 40, 0.22)); }
+    .pub-card:nth-child(3) { background: linear-gradient(155deg, rgba(255, 255, 255, 0.92), rgba(27, 200, 223, 0.22)); }
+    .pub-card:nth-child(4) { background: linear-gradient(155deg, rgba(255, 255, 255, 0.92), rgba(255, 226, 40, 0.28)); }
+    .pub-card::before {
+      content: attr(data-num);
+      position: absolute;
+      top: -10px;
+      left: 12px;
+      font-family: "Silkscreen", monospace;
+      font-size: 10px;
+      color: var(--cad);
+      background: #fff;
+      padding: 0 4px;
     }
     .pub-card:hover {
-      transform: scale(1.04) rotate(-1.5deg);
-      border-radius: 50% 50% 48% 52% / 52% 48% 52% 48%;
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0 var(--candy-red);
     }
 
-    /* Списки форматов — тонкие разделители и перфорированные метки */
+    /* Списки форматов */
     .sections {
       display: grid;
-      gap: 18px;
+      gap: 14px;
     }
     .block {
-      border-bottom: 1.5px dashed rgba(23, 21, 28, 0.28);
-      padding-bottom: 10px;
+      border-top: 1px solid var(--cad);
+      padding-top: 10px;
     }
     .block-head {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 4px;
+      padding: 10px 2px;
       border: none;
       background: transparent;
       color: var(--ink);
-      font-family: "Arial Narrow", "Helvetica Neue", sans-serif;
-      font-size: 21px;
+      font-family: "Syne", sans-serif;
+      font-size: 20px;
       font-weight: 800;
-      text-transform: uppercase;
       cursor: pointer;
       text-align: left;
     }
     .block-body {
       display: none;
       flex-wrap: wrap;
-      gap: 10px 14px;
-      padding: 4px 0 12px;
+      gap: 10px;
+      padding: 6px 0 12px;
     }
     .block.open .block-body { display: flex; }
 
     .card {
       position: relative;
-      padding: 11px 16px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.62);
+      padding: 11px 15px;
+      border: 1px solid rgba(43, 108, 230, 0.55);
+      background: rgba(255, 255, 255, 0.86);
       backdrop-filter: blur(6px);
       display: grid;
       gap: 6px;
-      min-width: 155px;
-      transition: background 0.16s ease, border-radius 0.2s ease;
+      min-width: 152px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    .card.open {
-      border-radius: 24px;
-      background: rgba(255, 255, 255, 0.92);
+    .card:hover, .card.open {
+      border-color: var(--candy-red);
+      box-shadow: 3px 3px 0 var(--apple-green);
     }
     .card-top {
       display: flex;
@@ -344,36 +364,35 @@
       background: none;
       padding: 0;
       color: var(--ink);
-      font-family: "Arial Narrow", "Helvetica Neue", sans-serif;
-      font-size: 19px;
+      font-family: "Syne", sans-serif;
+      font-size: 18px;
       font-weight: 800;
       text-align: left;
       cursor: pointer;
     }
     .fmt-btn.selected {
-      color: var(--uno);
-      text-decoration: underline wavy var(--rose);
+      color: var(--candy-red);
+      text-decoration: underline wavy var(--apple-green);
     }
     .info-btn {
       width: 24px;
       height: 24px;
-      border-radius: 50%;
-      border: 1px solid rgba(23, 21, 28, 0.28);
-      background: transparent;
-      color: var(--muted);
-      font-family: "Georgia", serif;
-      font-style: italic;
-      font-size: 13px;
+      border: 1px solid var(--cad);
+      background: #fff;
+      color: var(--cad);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
       cursor: pointer;
       flex-shrink: 0;
     }
     .tip {
       display: none;
       padding-top: 6px;
+      border-top: 1px dashed rgba(43, 108, 230, 0.35);
       color: var(--muted);
-      font-family: "Georgia", serif;
-      font-size: 13px;
-      line-height: 1.4;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      line-height: 1.45;
       max-width: 34ch;
     }
     .card.open .tip { display: block; }
@@ -381,30 +400,28 @@
       .card:hover .tip { display: block; }
     }
 
-    /* Лёгкая стеклянная поверхность для рабочих экранов */
     .panel {
-      border-radius: 36px 18px 42px 22px;
-      background: rgba(255, 255, 255, 0.54);
-      backdrop-filter: blur(14px);
-      padding: 24px;
+      border: 1px solid var(--cad);
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(12px);
+      padding: 22px;
       display: grid;
-      gap: 18px;
+      gap: 16px;
       justify-items: center;
     }
     .screen.crop-fit .panel {
       height: 100%;
       min-height: 0;
-      padding: 14px 18px;
+      padding: 14px 16px;
       gap: 10px;
       grid-template-rows: auto auto auto minmax(0, 1fr) auto;
-      border-radius: 26px;
     }
 
     .notice-strip {
       width: 100%;
-      padding: 14px 18px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, rgba(216, 30, 42, 0.14), rgba(255, 75, 147, 0.18), rgba(215, 242, 77, 0.25));
+      padding: 12px 16px;
+      border-left: 3px solid var(--candy-red);
+      background: linear-gradient(90deg, rgba(227, 25, 43, 0.1), rgba(255, 226, 40, 0.2), rgba(122, 214, 40, 0.16));
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -413,49 +430,47 @@
     }
     .notice-head {
       margin: 0;
-      font-family: "Arial Narrow", "Helvetica Neue", sans-serif;
-      font-size: 16px;
+      font-family: "Syne", sans-serif;
+      font-size: 15px;
       font-weight: 800;
-      color: var(--uno);
+      color: var(--candy-red);
       text-transform: uppercase;
     }
     .link-btn {
       background: none;
       border: none;
-      padding: 4px 8px;
-      color: var(--iris);
+      padding: 4px 6px;
+      color: var(--cad);
       text-decoration: underline;
-      font-family: "Georgia", serif;
-      font-style: italic;
-      font-size: 14px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12.5px;
       cursor: pointer;
     }
 
     .upload-label {
       width: 100%;
       padding: 26px 20px;
-      border-radius: 56% 44% 61% 39% / 41% 57% 43% 59%;
-      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.85), rgba(36, 210, 230, 0.22));
+      border: 1px dashed var(--cad);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(122, 214, 40, 0.14));
       cursor: pointer;
       display: grid;
       gap: 4px;
       place-items: center;
-      transition: transform 0.2s ease, border-radius 0.35s ease;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .upload-label:hover {
-      transform: scale(1.015);
-      border-radius: 44% 56% 42% 58% / 56% 42% 58% 44%;
+      border-color: var(--candy-red);
+      box-shadow: 4px 4px 0 var(--lemon);
     }
     .upload-label strong {
-      font-family: "Arial Narrow", "Helvetica Neue", sans-serif;
-      font-size: 21px;
+      font-family: "Syne", sans-serif;
+      font-size: 20px;
       text-transform: uppercase;
     }
     .upload-label small {
       color: var(--muted);
-      font-family: "Georgia", serif;
-      font-style: italic;
-      font-size: 13px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
     }
 
     .crop-grid, .preset-grid {
@@ -466,18 +481,17 @@
       justify-content: center;
     }
     .crop-btn, .preset-btn {
-      padding: 9px 16px;
-      border-radius: 999px;
-      border: none;
-      background: rgba(255, 255, 255, 0.72);
+      padding: 8px 14px;
+      border: 1px solid var(--cad);
+      background: #fff;
       color: var(--ink);
-      font-family: "Georgia", serif;
-      font-size: 13px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12.5px;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
     }
     .crop-btn.active, .preset-btn.active {
-      background: var(--uno);
+      background: var(--candy-red);
+      border-color: var(--ink);
       color: #fff;
     }
 
@@ -489,35 +503,32 @@
       gap: 12px;
     }
     .orient-label {
-      font-family: "Georgia", serif;
-      font-style: italic;
-      font-size: 14px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12.5px;
       color: var(--muted);
       user-select: none;
     }
-    .orient-label.active { color: var(--ink); font-weight: 700; }
+    .orient-label.active { color: var(--ink); font-weight: 600; text-decoration: underline var(--candy-red); }
     .orient-switch {
       position: relative;
-      width: 64px;
-      height: 32px;
+      width: 62px;
+      height: 30px;
       padding: 3px;
-      border-radius: 999px;
-      border: none;
-      background: rgba(23, 21, 28, 0.16);
+      border: 1px solid var(--cad);
+      background: #fff;
       cursor: pointer;
     }
     .orient-thumb {
       display: block;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: var(--rose);
+      width: 22px;
+      height: 22px;
+      background: var(--candy-red);
       transform: translateX(0);
-      transition: transform 0.22s ease, background 0.22s ease;
+      transition: transform 0.2s ease, background 0.2s ease;
     }
     .orient-switch[aria-checked="true"] .orient-thumb {
       transform: translateX(32px);
-      background: var(--iris);
+      background: var(--apple-green);
     }
 
     .file-tabs {
@@ -528,17 +539,16 @@
       justify-content: center;
     }
     .file-tab {
-      padding: 5px 12px;
-      border-radius: 999px;
-      border: none;
-      background: rgba(255, 255, 255, 0.65);
+      padding: 5px 11px;
+      border: 1px solid var(--cad);
+      background: #fff;
       color: var(--ink);
-      font-family: "Courier New", monospace;
+      font-family: "IBM Plex Mono", monospace;
       font-size: 12px;
       cursor: pointer;
     }
     .file-tab.active {
-      background: var(--chartreuse);
+      background: var(--lemon);
     }
 
     .canvas-stage {
@@ -555,17 +565,16 @@
       width: auto;
       height: auto;
       background: #fff;
-      border-radius: 14px;
-      box-shadow: 0 18px 40px rgba(23, 21, 28, 0.14);
+      border: 1px solid var(--cad);
+      box-shadow: 6px 6px 0 rgba(227, 25, 43, 0.25);
     }
 
     .color-note {
       margin: 0;
-      font-family: "Georgia", serif;
-      font-style: italic;
-      font-size: 15px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 13.5px;
       line-height: 1.5;
-      max-width: 54ch;
+      max-width: 56ch;
       text-align: center;
     }
     .swatch-demo {
@@ -575,20 +584,19 @@
       gap: 14px;
     }
     .swatch {
-      width: 96px;
+      width: 98px;
       height: 54px;
-      border-radius: 60% 40% 52% 48% / 45% 58% 42% 55%;
+      border: 1px solid var(--ink);
       display: grid;
       place-items: center;
-      font-family: "Arial Narrow", sans-serif;
-      font-size: 12px;
-      font-weight: 800;
+      font-family: "Silkscreen", monospace;
+      font-size: 11px;
       color: #fff;
     }
     .swatch-rgb { background: rgb(255, 0, 0); }
     .swatch-cmyk { background: rgb(198, 22, 34); }
     .swatch-wide { background: rgb(232, 26, 26); }
-    .swatch-arrow { font-size: 20px; color: var(--uno); }
+    .swatch-arrow { font-family: "IBM Plex Mono", monospace; font-size: 16px; color: var(--cad); }
 
     .done-actions {
       width: 100%;
@@ -598,27 +606,26 @@
       justify-content: center;
     }
     .status {
-      font-family: "Courier New", monospace;
-      font-size: 13px;
-      color: var(--uno);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12.5px;
+      color: var(--candy-red);
     }
 
     .spinner {
       width: 44px;
       height: 44px;
-      border: 3px solid rgba(23, 21, 28, 0.14);
-      border-top-color: var(--uno);
-      border-right-color: var(--rose);
-      border-radius: 50%;
-      animation: spin 0.9s linear infinite;
+      border: 3px solid rgba(43, 108, 230, 0.2);
+      border-top-color: var(--candy-red);
+      border-right-color: var(--apple-green);
+      animation: spin 0.85s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(247, 243, 235, 0.72);
-      backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(6px);
       display: grid;
       place-items: center;
       padding: 20px;
@@ -627,23 +634,23 @@
     .modal {
       width: 100%;
       max-width: 540px;
-      background: linear-gradient(155deg, #fffdf9, #ffeef5);
+      background: linear-gradient(155deg, #ffffff, #fff4f6);
       color: var(--ink);
-      border-radius: 36px 16px 40px 20px;
-      padding: 26px;
+      border: 1px solid var(--cad);
+      box-shadow: 8px 8px 0 var(--apple-green);
+      padding: 24px;
       display: grid;
       gap: 12px;
-      box-shadow: 0 24px 60px rgba(23, 21, 28, 0.2);
     }
-    .modal h3 { margin: 0; font-family: "Arial Narrow", sans-serif; font-size: 22px; text-transform: uppercase; color: var(--uno); }
-    .modal p { margin: 0; font-family: "Georgia", serif; font-size: 14px; line-height: 1.5; }
+    .modal h3 { margin: 0; font-family: "Syne", sans-serif; font-size: 21px; text-transform: uppercase; color: var(--candy-red); }
+    .modal p { margin: 0; font-family: "IBM Plex Mono", monospace; font-size: 13px; line-height: 1.5; }
     .spec-list {
       margin: 0;
       padding-left: 18px;
       display: grid;
       gap: 6px;
-      font-family: "Georgia", serif;
-      font-size: 13.5px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12.5px;
       line-height: 1.45;
     }
     .custom-fields {
@@ -654,12 +661,11 @@
     .custom-fields input, .custom-fields select {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(23, 21, 28, 0.22);
-      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--cad);
+      background: #fff;
       color: var(--ink);
-      font-family: "Courier New", monospace;
-      font-size: 14px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 13.5px;
     }
     .modal-actions {
       display: flex;
@@ -670,53 +676,72 @@
   </style>
 </head>
 <body class="theme-home">
-  <!-- Живой свободный росчерк в духе референсов -->
-  <svg class="scrawl-layer" viewBox="0 0 1200 800" fill="none" aria-hidden="true">
-    <path d="M-40 520 C 210 260, 420 690, 740 310 S 1120 180, 1260 440" stroke="#17151c" stroke-width="1.3" stroke-linecap="round"/>
-    <path d="M180 -20 C 310 240, 140 520, 480 760" stroke="#d81e2a" stroke-width="1.5" stroke-dasharray="10 12" stroke-linecap="round"/>
-    <path d="M880 -30 C 760 210, 1060 390, 910 830" stroke="#5b5ce6" stroke-width="1.2" stroke-linecap="round"/>
+  <!-- Тонкие CAD-направляющие на фоне -->
+  <svg class="cad-web" viewBox="0 0 1200 800" fill="none" aria-hidden="true">
+    <line x1="0" y1="120" x2="1200" y2="120" stroke="#2b6ce6" stroke-opacity="0.22" stroke-width="1"/>
+    <line x1="0" y1="680" x2="1200" y2="680" stroke="#2b6ce6" stroke-opacity="0.22" stroke-width="1"/>
+    <line x1="160" y1="0" x2="160" y2="800" stroke="#2b6ce6" stroke-opacity="0.18" stroke-width="1"/>
+    <line x1="1040" y1="0" x2="1040" y2="800" stroke="#2b6ce6" stroke-opacity="0.18" stroke-width="1"/>
+    <path d="M90 610 L580 180 L1110 540" stroke="#2b6ce6" stroke-opacity="0.25" stroke-width="1" stroke-dasharray="6 6"/>
+    <text x="168" y="112" fill="#2b6ce6" fill-opacity="0.55" font-family="IBM Plex Mono, monospace" font-size="11">01. CANDY-APPLE</text>
+    <text x="955" y="672" fill="#2b6ce6" fill-opacity="0.55" font-family="IBM Plex Mono, monospace" font-size="11">02. SURREAL</text>
   </svg>
+
+  <!-- Сюр-объекты и пиксельные осколки -->
+  <div class="surreal-blobs" aria-hidden="true">
+    <div class="blob blob-apple"></div>
+    <div class="blob blob-lime"></div>
+    <div class="blob blob-aqua"></div>
+    <div class="blob blob-berry"></div>
+    <div class="pixel-shard shard-1"></div>
+    <div class="pixel-shard shard-2"></div>
+  </div>
 
   <!-- Экран 1: Заглавный -->
   <main id="screenHome" class="screen">
-    <div class="hero-flow">
-      <div>
-        <div class="kicker">uno·50 / живой скелет</div>
-        <h1 id="headline">Куда макет держит путь?</h1>
+    <div class="sel-box">
+      <div class="sel-handles">
+        <div>
+          <div class="idx-tag">01 // FORMAT-LAB</div>
+          <h1 id="headline">Куда макет держит путь?</h1>
+        </div>
+        <nav class="paths" aria-label="Выбор пути макета">
+          <button id="btnPrint" class="path-btn" type="button">
+            <span>Напечатать</span><span class="glyph" aria-hidden="true">[P]</span>
+          </button>
+          <button id="btnPublish" class="path-btn" type="button">
+            <span>Выложить</span><span class="glyph" aria-hidden="true">[U]</span>
+          </button>
+        </nav>
       </div>
-      <nav class="paths" aria-label="Выбор пути макета">
-        <button id="btnPrint" class="path-btn" type="button">
-          <span>Напечатать</span><span aria-hidden="true">↗</span>
-        </button>
-        <button id="btnPublish" class="path-btn" type="button">
-          <span>Выложить</span><span aria-hidden="true">↗</span>
-        </button>
-      </nav>
     </div>
   </main>
 
   <!-- Ветка «Выложить»: список категорий -->
   <section id="screenPublish" class="screen hidden" aria-label="Выложить макет">
-    <button id="btnBackFromPublish" class="back-btn back-top" type="button">← Назад</button>
-    <div><h2>Выложить</h2></div>
+    <button id="btnBackFromPublish" class="back-btn back-top" type="button">&lt;- Назад</button>
+    <div>
+      <div class="idx-tag">02 // DISTRIBUTE</div>
+      <h2>Выложить</h2>
+    </div>
     <div class="pub-menu">
-      <button class="pub-card" type="button" data-pub-cat="music"><span>Музыка</span><span aria-hidden="true">↗</span></button>
-      <button class="pub-card" type="button" data-pub-cat="marketplaces"><span>Маркетплейсы</span><span aria-hidden="true">↗</span></button>
-      <button class="pub-card" type="button" data-pub-cat="social"><span>Соцсети</span><span aria-hidden="true">↗</span></button>
-      <button class="pub-card" type="button" data-pub-cat="extras"><span>Ещё штучки</span><span aria-hidden="true">↗</span></button>
+      <button class="pub-card" type="button" data-pub-cat="music" data-num="01."><span>Музыка</span><span class="glyph">/01</span></button>
+      <button class="pub-card" type="button" data-pub-cat="marketplaces" data-num="02."><span>Маркетплейсы</span><span class="glyph">/02</span></button>
+      <button class="pub-card" type="button" data-pub-cat="social" data-num="03."><span>Соцсети</span><span class="glyph">/03</span></button>
+      <button class="pub-card" type="button" data-pub-cat="extras" data-num="04."><span>Ещё штучки</span><span class="glyph">/04</span></button>
     </div>
   </section>
 
   <!-- Экран внутри категории «Выложить» -->
   <section id="screenPubFormats" class="screen hidden" aria-label="Форматы публикации">
-    <button id="btnBackToPublishMenu" class="back-btn back-top" type="button">← К категориям</button>
+    <button id="btnBackToPublishMenu" class="back-btn back-top" type="button">&lt;- К категориям</button>
     <div><h2 id="pubFormatsTitle">Музыка</h2></div>
     <div id="pubFormatsList" class="sections"></div>
   </section>
 
   <!-- Экран «Выложить»: загрузка и настройки выбранного формата -->
   <section id="screenPubUpload" class="screen hidden" aria-label="Подготовка для публикации">
-    <button id="btnBackToPubFormats" class="back-btn back-top" type="button">← Назад</button>
+    <button id="btnBackToPubFormats" class="back-btn back-top" type="button">&lt;- Назад</button>
     <h2 id="pubTitle">Обложка релиза</h2>
 
     <div class="panel">
@@ -736,7 +761,7 @@
 
   <!-- Экран «Выложить»: размещение и предпросмотр -->
   <section id="screenPubCrop" class="screen crop-fit hidden" aria-label="Размещение для публикации">
-    <button id="btnBackToPubUpload" class="back-btn back-top" type="button">← Заменить фото</button>
+    <button id="btnBackToPubUpload" class="back-btn back-top" type="button">&lt;- Заменить фото</button>
     <h2 id="pubCropTitle">Как разместить?</h2>
 
     <div class="panel">
@@ -753,7 +778,7 @@
       </div>
 
       <button id="btnPubProcess" class="action-btn primary" type="button" style="width: 100%;">
-        Готово, собрать файл →
+        Готово, собрать файл -&gt;
       </button>
     </div>
   </section>
@@ -779,7 +804,7 @@
     <div class="modal">
       <h3 id="pubNoticeTitle">Памятка</h3>
       <p id="pubNoticeFree"></p>
-      <p id="pubNoticeAvgHead" style="font-weight: 700;"></p>
+      <p id="pubNoticeAvgHead" style="font-weight: 600;"></p>
       <ul id="pubNoticeList" class="spec-list"></ul>
       <button id="btnClosePubNotice" class="action-btn primary" type="button">Понятно</button>
     </div>
@@ -795,8 +820,9 @@
 
   <!-- Экран 2: Выбор вида печати -->
   <section id="screenPrintKind" class="screen hidden" aria-label="Выбор вида печати">
-    <button id="btnBackHome" class="back-btn back-top" type="button">← Назад</button>
+    <button id="btnBackHome" class="back-btn back-top" type="button">&lt;- Назад</button>
     <div>
+      <div class="idx-tag">02 // PRESS-MODE</div>
       <h2>Выберите вид печати:</h2>
       <p id="kindSubtitle" class="subtitle"></p>
     </div>
@@ -820,7 +846,7 @@
 
   <!-- Экран 3: Выбор формата печати -->
   <section id="screenPrintFormats" class="screen hidden" aria-label="Выбор формата печати">
-    <button id="btnBackToKind" class="back-btn back-top" type="button">← К виду печати</button>
+    <button id="btnBackToKind" class="back-btn back-top" type="button">&lt;- К виду печати</button>
     <div>
       <h2 id="formatsTitle">Выберите формат печати:</h2>
       <p id="printSubtitle" class="subtitle"></p>
@@ -830,7 +856,7 @@
 
   <!-- Экран 4: Пометка о цвете + загрузка -->
   <section id="screenUpload" class="screen hidden" aria-label="Подготовка и загрузка изображения">
-    <button id="btnBackToFormats" class="back-btn back-top" type="button">← К форматам</button>
+    <button id="btnBackToFormats" class="back-btn back-top" type="button">&lt;- К форматам</button>
     <h2 id="uploadTitle">Печать</h2>
     <div class="panel">
       <p id="colorNote" class="color-note"></p>
@@ -846,7 +872,7 @@
 
   <!-- Экран 5: Как обрезать / разместить -->
   <section id="screenCrop" class="screen crop-fit hidden" aria-label="Выбор обрезки">
-    <button id="btnBackToUpload" class="back-btn back-top" type="button">← Заменить фото</button>
+    <button id="btnBackToUpload" class="back-btn back-top" type="button">&lt;- Заменить фото</button>
     <h2 id="cropTitle">Как разместить под формат?</h2>
     <div class="panel">
       <div class="crop-grid" role="group" aria-label="Режимы размещения">
@@ -863,7 +889,7 @@
       </div>
       <div id="fileTabs" class="file-tabs" aria-label="Загруженные файлы"></div>
       <div class="canvas-stage"><canvas id="fmtCanvas" width="360" height="509"></canvas></div>
-      <button id="btnProcess" class="action-btn primary" type="button" style="width: 100%;">Готово, собрать файл →</button>
+      <button id="btnProcess" class="action-btn primary" type="button" style="width: 100%;">Готово, собрать файл -&gt;</button>
     </div>
   </section>
 
@@ -1167,7 +1193,7 @@
             'Бумага — не экран телефона! Готовим файл к печати, но цвета могут слегка измениться:';
           swatchEl.innerHTML =
             '<div class="swatch swatch-rgb">RGB</div>' +
-            '<div class="swatch-arrow" aria-hidden="true">→</div>' +
+            '<div class="swatch-arrow" aria-hidden="true">-&gt;</div>' +
             '<div class="swatch swatch-wide">WIDE RGB</div>';
           modalTitle.textContent = 'Регламент: широкоформатная печать';
           modalLead.textContent =
@@ -1182,7 +1208,7 @@
             'Бумага — не экран телефона! Готовим файл к печати, но цвета поменяются примерно так:';
           swatchEl.innerHTML =
             '<div class="swatch swatch-rgb">RGB</div>' +
-            '<div class="swatch-arrow" aria-hidden="true">→</div>' +
+            '<div class="swatch-arrow" aria-hidden="true">-&gt;</div>' +
             '<div class="swatch swatch-cmyk">CMYK</div>';
           modalTitle.textContent = 'Регламент: цифровая печать';
           modalLead.textContent =
@@ -1191,7 +1217,7 @@
             '<li>Цветовая модель: CMYK (перевод из аддитивного RGB в субтрактивный синтез C/M/Y/K).</li>' +
             '<li>Целевой профиль: FOGRA39 (ISO Coated v2) — компрессия насыщенных RGB-зон (красный, синий, неон) в допустимый охват бумаги.</li>' +
             '<li>Контроль суммарного краскопереноса (TAC) на уровне типографских норм для предотвращения отмарывания.</li>' +
-            '<li>Формирование MediaBox в PDF по пересчёту мм → pt (2.83464567) с учётом ориентации.</li>';
+            '<li>Формирование MediaBox в PDF по пересчёту мм -> pt (2.83464567) с учётом ориентации.</li>';
         }
 
         syncCanvasDimensions();
@@ -1364,10 +1390,10 @@
           const head = document.createElement('button');
           head.type = 'button';
           head.className = 'block-head';
-          head.innerHTML = `<span>${blockCfg.label}</span><span class="arrow">▾</span>`;
+          head.innerHTML = `<span>${blockCfg.label}</span><span class="arrow">v</span>`;
           head.addEventListener('click', () => {
             const isOpen = block.classList.toggle('open');
-            head.querySelector('.arrow').textContent = isOpen ? '▴' : '▾';
+            head.querySelector('.arrow').textContent = isOpen ? '^' : 'v';
           });
 
           const body = document.createElement('div');
@@ -1899,9 +1925,9 @@
         if (pubConfig.preset.mode === 'carousel3') {
           const c = pubCanvas.getContext('2d');
           c.save();
-          c.strokeStyle = '#d81e2a';
+          c.strokeStyle = '#e3192b';
           c.setLineDash([7, 5]);
-          c.lineWidth = 2.5;
+          c.lineWidth = 2;
           const third = pubCanvas.width / 3;
           for (let i = 1; i < 3; i++) {
             c.beginPath();
