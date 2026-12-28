@@ -71,6 +71,9 @@
       display: flex;
       justify-content: flex-start;
     }
+    .toolbar.spacious {
+      margin-bottom: 12px;
+    }
     .back-btn {
       padding: 8px 14px;
       border: 1px solid #32323a;
@@ -354,13 +357,13 @@
 
   <!-- Экран 2: Выбор вида печати -->
   <section id="screenPrintKind" class="screen hidden" aria-label="Выбор вида печати">
-    <div class="toolbar">
+    <div class="toolbar spacious">
       <button id="btnBackHome" class="back-btn" type="button">← Назад</button>
     </div>
 
     <div>
       <h2>Выберите вид печати:</h2>
-      <p class="subtitle">От вида печати зависит цветовой профиль и доступные форматы.</p>
+      <p id="kindSubtitle" class="subtitle"></p>
     </div>
 
     <div class="sections">
@@ -370,7 +373,7 @@
           <button class="info-btn" type="button" data-kind-info="wide" aria-label="Информация о широкоформатной печати">i</button>
         </div>
         <div class="tip">
-          Всё, что больше 320 × 450 мм (SRA3). Подготовка идёт в RGB с профилем для широкоформатной печати — даже если выбрать формат меньше SRA3 или свой размер.
+          320 × 450 мм и больше. Настройки выстраиваются конкретно под широкоформатную печать.
         </div>
       </div>
 
@@ -380,7 +383,7 @@
           <button class="info-btn" type="button" data-kind-info="digital" aria-label="Информация о цифровой печати">i</button>
         </div>
         <div class="tip">
-          Всё, что до 320 × 450 мм (SRA3) включительно. Подготовка идёт в CMYK с профилем FOGRA39.
+          320 × 450 мм и меньше. Настройки выстраиваются конкретно под цифровую печать.
         </div>
       </div>
     </div>
@@ -511,6 +514,13 @@
         'Макет после подготовки отправится…'
       ];
 
+      const KIND_PHRASES = [
+        'Ваш выбор действительно имеет значение',
+        'В матрице была только красная и синяя, тут побольше выбор',
+        'Главное — не перепутать плакат с визиткой',
+        'Настройки уже греются'
+      ];
+
       const PRINT_PHRASES = {
         wide: [
           'Больше SRA3 — шире горизонт',
@@ -544,17 +554,17 @@
 
       const BLOCKS_BY_KIND = {
         wide: [
-          { key: 'A', label: 'Форматы А (от А2)', defaultOpen: true, items: ['A0', 'A1', 'A2', 'custom'] },
-          { key: 'B', label: 'Форматы В (крупные)', defaultOpen: false, items: ['B0', 'B1', 'B2', 'B3', 'custom'] }
+          { key: 'A', label: 'Форматы А (от А2)', items: ['A0', 'A1', 'A2'] },
+          { key: 'B', label: 'Форматы В', items: ['B0', 'B1', 'B2', 'B3'] }
         ],
         digital: [
-          { key: 'A', label: 'Форматы А (до SRA3)', defaultOpen: true, items: ['A3', 'A4', 'A5', 'A6', 'custom'] },
-          { key: 'B', label: 'Форматы В (до SRA3)', defaultOpen: false, items: ['B4', 'B5', 'B6', 'custom'] }
+          { key: 'A', label: 'Форматы А', items: ['A3', 'A4', 'A5', 'A6'] },
+          { key: 'B', label: 'Форматы В', items: ['B4', 'B5', 'B6'] }
         ]
       };
 
       const prepConfig = {
-        printKind: 'digital', // 'wide' | 'digital'
+        printKind: 'digital',
         id: 'A4',
         label: 'A4',
         wMm: 210,
@@ -819,12 +829,12 @@
 
         blocks.forEach((blockCfg) => {
           const block = document.createElement('div');
-          block.className = 'block' + (blockCfg.defaultOpen ? ' open' : '');
+          block.className = 'block';
 
           const head = document.createElement('button');
           head.type = 'button';
           head.className = 'block-head';
-          head.innerHTML = `<span>${blockCfg.label}</span><span class="arrow">${blockCfg.defaultOpen ? '▴' : '▾'}</span>`;
+          head.innerHTML = `<span>${blockCfg.label}</span><span class="arrow">▾</span>`;
           head.addEventListener('click', () => {
             const isOpen = block.classList.toggle('open');
             head.querySelector('.arrow').textContent = isOpen ? '▴' : '▾';
@@ -849,13 +859,9 @@
             fmtBtn.addEventListener('click', () => {
               selectedId = item.id;
               syncSelection();
-              if (item.id === 'custom') {
-                customModal.classList.remove('hidden');
-              } else {
-                applyFormatToConfig(item.id);
-                updateUploadScreen();
-                showScreen(screens.upload);
-              }
+              applyFormatToConfig(item.id);
+              updateUploadScreen();
+              showScreen(screens.upload);
             });
 
             const infoBtn = document.createElement('button');
@@ -886,6 +892,47 @@
           sectionsEl.appendChild(block);
         });
 
+        // Отдельная плашка «Свой вариант»
+        const customItem = FORMAT_SPECS.custom;
+        const customCard = document.createElement('div');
+        customCard.className = 'card';
+
+        const top = document.createElement('div');
+        top.className = 'card-top';
+
+        const fmtBtn = document.createElement('button');
+        fmtBtn.type = 'button';
+        fmtBtn.className = 'fmt-btn';
+        fmtBtn.dataset.id = customItem.id;
+        fmtBtn.textContent = customItem.label;
+        fmtBtn.addEventListener('click', () => {
+          selectedId = customItem.id;
+          syncSelection();
+          customModal.classList.remove('hidden');
+        });
+
+        const infoBtn = document.createElement('button');
+        infoBtn.type = 'button';
+        infoBtn.className = 'info-btn';
+        infoBtn.textContent = 'i';
+        infoBtn.setAttribute('aria-label', `Информация о ${customItem.label}`);
+        infoBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const alreadyOpen = customCard.classList.contains('open');
+          document.querySelectorAll('.card.open').forEach((c) => c.classList.remove('open'));
+          if (!alreadyOpen) customCard.classList.add('open');
+        });
+
+        const tip = document.createElement('div');
+        tip.className = 'tip';
+        tip.textContent = customItem.tip;
+
+        top.appendChild(fmtBtn);
+        top.appendChild(infoBtn);
+        customCard.appendChild(top);
+        customCard.appendChild(tip);
+        sectionsEl.appendChild(customCard);
+
         syncSelection();
       }
 
@@ -901,6 +948,7 @@
       });
 
       document.getElementById('btnPrint').addEventListener('click', () => {
+        document.getElementById('kindSubtitle').textContent = pickPhrase(KIND_PHRASES, 'fm_kind_phrase');
         showScreen(screens.kind);
       });
 
@@ -918,6 +966,7 @@
 
       document.getElementById('btnPublish').addEventListener('click', () => {
         statusEl.textContent = 'Ветка «Выложить» пока в планах.';
+        document.getElementById('kindSubtitle').textContent = pickPhrase(KIND_PHRASES, 'fm_kind_phrase');
         showScreen(screens.kind);
       });
 
