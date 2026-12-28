@@ -11,7 +11,7 @@
       min-height: 100dvh;
       display: grid;
       place-items: center;
-      padding: 24px;
+      padding: 68px 24px 24px;
       background: #141416;
       color: #f4f4f6;
       font-family: system-ui, -apple-system, sans-serif;
@@ -67,23 +67,22 @@
     }
     .action-btn.primary:hover { background: #e2e2e8; }
 
-    .toolbar {
-      display: flex;
-      justify-content: flex-start;
-    }
-    .toolbar.spacious {
-      margin-bottom: 12px;
-    }
     .back-btn {
       padding: 8px 14px;
       border: 1px solid #32323a;
       border-radius: 10px;
-      background: transparent;
+      background: #141416;
       color: #d4d4dc;
       font-size: 14px;
       cursor: pointer;
     }
     .back-btn:hover { border-color: #6b6b78; }
+    .back-top {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      z-index: 40;
+    }
 
     .sections {
       display: grid;
@@ -357,9 +356,7 @@
 
   <!-- Экран 2: Выбор вида печати -->
   <section id="screenPrintKind" class="screen hidden" aria-label="Выбор вида печати">
-    <div class="toolbar spacious">
-      <button id="btnBackHome" class="back-btn" type="button">← Назад</button>
-    </div>
+    <button id="btnBackHome" class="back-btn back-top" type="button">← Назад</button>
 
     <div>
       <h2>Выберите вид печати:</h2>
@@ -393,9 +390,7 @@
 
   <!-- Экран 3: Выбор формата печати -->
   <section id="screenPrintFormats" class="screen hidden" aria-label="Выбор формата печати">
-    <div class="toolbar">
-      <button id="btnBackToKind" class="back-btn" type="button">← К виду печати</button>
-    </div>
+    <button id="btnBackToKind" class="back-btn back-top" type="button">← К виду печати</button>
 
     <div>
       <h2 id="formatsTitle">Выберите формат печати:</h2>
@@ -407,9 +402,7 @@
 
   <!-- Экран 4: Пометка о цвете + загрузка -->
   <section id="screenUpload" class="screen hidden" aria-label="Подготовка и загрузка изображения">
-    <div class="toolbar">
-      <button id="btnBackToFormats" class="back-btn" type="button">← К форматам</button>
-    </div>
+    <button id="btnBackToFormats" class="back-btn back-top" type="button">← К форматам</button>
 
     <h2 id="uploadTitle">Печать</h2>
 
@@ -428,9 +421,7 @@
 
   <!-- Экран 5: Как обрезать / разместить -->
   <section id="screenCrop" class="screen hidden" aria-label="Выбор обрезки">
-    <div class="toolbar">
-      <button id="btnBackToUpload" class="back-btn" type="button">← Заменить фото</button>
-    </div>
+    <button id="btnBackToUpload" class="back-btn back-top" type="button">← Заменить фото</button>
 
     <h2 id="cropTitle">Как разместить под формат?</h2>
 
@@ -535,21 +526,21 @@
       };
 
       const FORMAT_SPECS = {
-        A0: { id: 'A0', label: 'A0', wMm: 1189, hMm: 841, tip: 'A0 — 1189 × 841 мм — знакомый под кличкой Ватман.' },
-        A1: { id: 'A1', label: 'A1', wMm: 841, hMm: 594, tip: 'A1 — 841 × 594 мм — половина Ватмана.' },
+        A0: { id: 'A0', label: 'A0', wMm: 1189, hMm: 841, tip: 'A0 — 1189 × 841 мм — знакомый под кличкой Ватман. Чтобы разглядеть, даже если −2 на оба глаза.' },
+        A1: { id: 'A1', label: 'A1', wMm: 841, hMm: 594, tip: 'A1 — 841 × 594 мм — половина Ватмана, но всё ещё масштаб для уверенного прищура.' },
         A2: { id: 'A2', label: 'A2', wMm: 594, hMm: 420, tip: 'A2 — 594 × 420 мм — уже не лист в папке, но ещё не обои.' },
-        A3: { id: 'A3', label: 'A3', wMm: 420, hMm: 297, tip: 'A3 — 420 × 297 мм — два A4 рядом.' },
-        A4: { id: 'A4', label: 'A4', wMm: 297, hMm: 210, tip: 'A4 — 297 × 210 мм — стандартный лист.' },
-        A5: { id: 'A5', label: 'A5', wMm: 210, hMm: 148, tip: 'A5 — 210 × 148 мм — ровно вдвое меньше A4.' },
-        A6: { id: 'A6', label: 'A6', wMm: 148, hMm: 105, tip: 'A6 — 148 × 105 мм — карманный формат.' },
-        B0: { id: 'B0', label: 'B0', wMm: 1414, hMm: 1000, tip: 'B0 — 1414 × 1000 мм — ещё шире Ватмана.' },
-        B1: { id: 'B1', label: 'B1', wMm: 1000, hMm: 707, tip: 'B1 — 1000 × 707 мм — половина B0.' },
-        B2: { id: 'B2', label: 'B2', wMm: 707, hMm: 500, tip: 'B2 — 707 × 500 мм — средний крупняк.' },
-        B3: { id: 'B3', label: 'B3', wMm: 500, hMm: 353, tip: 'B3 — 500 × 353 мм — чуть просторнее A3.' },
-        B4: { id: 'B4', label: 'B4', wMm: 353, hMm: 250, tip: 'B4 — 353 × 250 мм — чуть шире A4.' },
-        B5: { id: 'B5', label: 'B5', wMm: 250, hMm: 176, tip: 'B5 — 250 × 176 мм — между A4 и A5.' },
-        B6: { id: 'B6', label: 'B6', wMm: 176, hMm: 125, tip: 'B6 — 176 × 125 мм — компактный формат.' },
-        custom: { id: 'custom', label: 'Свой вариант', wMm: 210, hMm: 297, tip: 'Свой вариант — мм / см / px. Профиль определит выбранный вид печати.' }
+        A3: { id: 'A3', label: 'A3', wMm: 420, hMm: 297, tip: 'A3 — 420 × 297 мм — два A4, которые решили держаться вместе.' },
+        A4: { id: 'A4', label: 'A4', wMm: 297, hMm: 210, tip: 'A4 — 297 × 210 мм — стандартный размер офисной бумаги, всё как все привыкли.' },
+        A5: { id: 'A5', label: 'A5', wMm: 210, hMm: 148, tip: 'A5 — 210 × 148 мм — ровно вдвое меньше A4, не опята, а апятый.' },
+        A6: { id: 'A6', label: 'A6', wMm: 148, hMm: 105, tip: 'A6 — 148 × 105 мм — карманный формат: влезает почти куда угодно, кроме совсем уж тесных мыслей.' },
+        B0: { id: 'B0', label: 'B0', wMm: 1414, hMm: 1000, tip: 'B0 — 1414 × 1000 мм — ещё шире Ватмана — когда хочется заявить о себе на весь квартал.' },
+        B1: { id: 'B1', label: 'B1', wMm: 1000, hMm: 707, tip: 'B1 — 1000 × 707 мм — половина B0, всё ещё для тех, кто не любит мелочиться.' },
+        B2: { id: 'B2', label: 'B2', wMm: 707, hMm: 500, tip: 'B2 — 707 × 500 мм — средний крупняк между плакатом и стеной.' },
+        B3: { id: 'B3', label: 'B3', wMm: 500, hMm: 353, tip: 'B3 — 500 × 353 мм — чуть просторнее A3, без драмы.' },
+        B4: { id: 'B4', label: 'B4', wMm: 353, hMm: 250, tip: 'B4 — 353 × 250 мм — чуть шире A4, когда хочется «ну капельку посвободнее».' },
+        B5: { id: 'B5', label: 'B5', wMm: 250, hMm: 176, tip: 'B5 — 250 × 176 мм — между A4 и A5 — компромисс для тех, кому оба кажутся не теми.' },
+        B6: { id: 'B6', label: 'B6', wMm: 176, hMm: 125, tip: 'B6 — 176 × 125 мм — компактный карманный формат с запасом относительно A6.' },
+        custom: { id: 'custom', label: 'Свой вариант', wMm: 210, hMm: 297, tip: 'Свой вариант — мм / см / px — если типография или душа просит нестандартные миллиметры, сантиметры или пиксели.' }
       };
 
       const BLOCKS_BY_KIND = {
@@ -658,7 +649,7 @@
 
         if (isWide) {
           noteEl.textContent =
-            'Для широкоформатной печати используется режим RGB и встраивается профиль для широкоформатной печати.';
+            'Бумага — не экран телефона! Готовим файл к печати, но цвета могут слегка измениться:';
           swatchEl.innerHTML =
             '<div class="swatch swatch-rgb">RGB</div>' +
             '<div class="swatch-arrow" aria-hidden="true">→</div>' +
@@ -669,7 +660,7 @@
             `Для ${prepConfig.label} (${Math.round(prepConfig.wMm)} × ${Math.round(prepConfig.hMm)} мм) закладывается профиль для широкоформатной печати.`;
         } else {
           noteEl.textContent =
-            'Печать — не экран телефона! Сразу выполняем допечатную подготовку, но важное упоминание по цвету:';
+            'Бумага — не экран телефона! Готовим файл к печати, но цвета поменяются примерно так:';
           swatchEl.innerHTML =
             '<div class="swatch swatch-rgb">RGB</div>' +
             '<div class="swatch-arrow" aria-hidden="true">→</div>' +
@@ -892,7 +883,6 @@
           sectionsEl.appendChild(block);
         });
 
-        // Отдельная плашка «Свой вариант»
         const customItem = FORMAT_SPECS.custom;
         const customCard = document.createElement('div');
         customCard.className = 'card';
