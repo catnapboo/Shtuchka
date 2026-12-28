@@ -3,49 +3,144 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Подготовка макета — скелет</title>
+  <title>FormatMaster — арт-скелет</title>
   <style>
+    :root {
+      --bg-home: #f3efe6;
+      --ink: #121215;
+      --uno-red: #d91b24;
+      --uno-crimson: #9e1118;
+      --acid-pink: #ff2e93;
+      --acid-cyan: #18e0ff;
+      --acid-lime: #d8ff3e;
+      --paper: #faf7f0;
+      --line: #17171c;
+    }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100dvh;
       display: grid;
       place-items: center;
-      padding: 68px 24px 24px;
-      background: #141416;
-      color: #f4f4f6;
-      font-family: system-ui, -apple-system, sans-serif;
+      padding: 72px 20px 28px;
+      background: var(--bg-home);
+      color: var(--ink);
+      font-family: "Arial Black", "Helvetica Neue", system-ui, -apple-system, sans-serif;
+      transition: background 0.28s ease, color 0.28s ease;
+      overflow-x: hidden;
     }
+
+    /* Уникальные настроения для разных экранов */
+    body.theme-home {
+      background:
+        radial-gradient(circle at 14% 18%, rgba(255, 46, 147, 0.22), transparent 36%),
+        radial-gradient(circle at 86% 78%, rgba(217, 27, 36, 0.24), transparent 40%),
+        #f3efe6;
+      color: #121215;
+    }
+    body.theme-publish {
+      background:
+        linear-gradient(90deg, rgba(23,23,28,0.06) 1px, transparent 1px),
+        linear-gradient(rgba(23,23,28,0.06) 1px, transparent 1px),
+        #e9eef5;
+      background-size: 36px 36px;
+      color: #121215;
+    }
+    body.theme-pub-formats {
+      background: #131214;
+      color: #f7f3ea;
+    }
+    body.theme-pub-upload {
+      background:
+        radial-gradient(circle at 80% 15%, rgba(24, 224, 255, 0.16), transparent 38%),
+        #191716;
+      color: #f7f3ea;
+    }
+    body.theme-pub-crop {
+      background: #101116;
+      color: #f4f4f8;
+    }
+    body.theme-pub-done {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(216, 255, 62, 0.35), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(255, 46, 147, 0.35), transparent 45%),
+        #140d18;
+      color: #fff8fc;
+    }
+    body.theme-print {
+      background:
+        linear-gradient(135deg, rgba(217, 27, 36, 0.12), transparent 55%),
+        #161213;
+      color: #f7f2ee;
+    }
+
     .screen {
       width: 100%;
-      max-width: 720px;
+      max-width: 740px;
       display: grid;
       gap: 20px;
       text-align: center;
+      position: relative;
     }
     .screen.crop-fit {
-      height: calc(100dvh - 84px);
-      max-height: calc(100dvh - 84px);
+      height: calc(100dvh - 96px);
+      max-height: calc(100dvh - 96px);
       gap: 10px;
       grid-template-rows: auto minmax(0, 1fr);
       overflow: hidden;
     }
     .hidden { display: none !important; }
+
     h1, h2 {
       margin: 0;
-      font-size: clamp(24px, 4vw, 34px);
-      font-weight: 600;
-      line-height: 1.25;
+      font-size: clamp(26px, 4.4vw, 42px);
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
     }
     .screen.crop-fit h2 {
-      font-size: clamp(20px, 2.8vw, 26px);
+      font-size: clamp(20px, 2.8vw, 28px);
     }
     .subtitle {
       margin: 8px 0 0;
-      color: #a6a6b3;
-      font-size: 16px;
+      opacity: 0.8;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 15px;
       line-height: 1.4;
     }
+
+    /* Главный экран — постер / зин с UNOde50 акцентом */
+    .poster-frame {
+      border: 3px solid var(--line);
+      background: var(--paper);
+      padding: 28px 24px;
+      box-shadow: 10px 10px 0 var(--uno-red);
+      position: relative;
+      display: grid;
+      gap: 22px;
+    }
+    .poster-frame::before,
+    .poster-frame::after {
+      content: "UNO·FM";
+      position: absolute;
+      top: -13px;
+      background: var(--uno-red);
+      color: #fff;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      padding: 3px 9px;
+      border: 2px solid var(--line);
+    }
+    .poster-frame::before { left: 14px; }
+    .poster-frame::after {
+      content: "01 / 2026";
+      right: 14px;
+      background: var(--acid-lime);
+      color: var(--ink);
+    }
+
     .paths {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -54,39 +149,56 @@
     @media (max-width: 520px) {
       .paths { grid-template-columns: 1fr; }
     }
+
     .path-btn, .action-btn {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       padding: 18px 22px;
-      border: 1px solid #32323a;
-      border-radius: 14px;
-      background: #1e1e24;
-      color: inherit;
+      border: 2.5px solid var(--line);
+      border-radius: 2px;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: inherit;
       font-size: 17px;
+      font-weight: 900;
+      text-transform: uppercase;
       cursor: pointer;
+      box-shadow: 5px 5px 0 var(--line);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
     }
-    .path-btn:hover, .action-btn:hover { border-color: #6b6b78; }
+    .path-btn:hover, .action-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0 var(--uno-red);
+    }
+    .path-btn:last-child {
+      background: var(--uno-red);
+      color: #fff;
+    }
     .action-btn.primary {
       justify-content: center;
-      background: #f4f4f6;
-      color: #141416;
-      border-color: #f4f4f6;
-      font-weight: 600;
+      background: var(--acid-lime);
+      color: #111115;
+      border-color: #111115;
+      box-shadow: 5px 5px 0 #111115;
     }
-    .action-btn.primary:hover { background: #e2e2e8; }
+    .action-btn.primary:hover {
+      background: var(--acid-cyan);
+    }
 
     .back-btn {
       padding: 8px 14px;
-      border: 1px solid #32323a;
-      border-radius: 10px;
-      background: #141416;
-      color: #d4d4dc;
-      font-size: 14px;
+      border: 2px solid #141418;
+      border-radius: 999px;
+      background: var(--acid-lime);
+      color: #121215;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      font-weight: 800;
       cursor: pointer;
+      box-shadow: 3px 3px 0 #121215;
     }
-    .back-btn:hover { border-color: #6b6b78; }
     .back-top {
       position: fixed;
       top: 18px;
@@ -94,15 +206,57 @@
       z-index: 40;
     }
 
+    /* Контакт-лист / рамки выделения для «Выложить» */
+    .pub-menu {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 560px) {
+      .pub-menu { grid-template-columns: 1fr; }
+    }
+    .pub-card {
+      position: relative;
+      border: 2px solid #16161c;
+      background: #ffffff;
+      color: #121215;
+      padding: 26px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+      outline: 2px dashed rgba(217, 27, 36, 0.55);
+      outline-offset: -7px;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .pub-card::before {
+      content: "■";
+      position: absolute;
+      top: -7px;
+      left: -7px;
+      font-size: 10px;
+      color: var(--uno-red);
+      background: #fff;
+      line-height: 1;
+    }
+    .pub-card:hover {
+      transform: translateY(-3px) rotate(-0.6deg);
+      background: var(--acid-lime);
+    }
+
+    /* Билетный / перфорированный стиль для списков форматов */
     .sections {
       display: grid;
       gap: 12px;
       text-align: left;
     }
     .block {
-      border: 1px solid #32323a;
-      border-radius: 14px;
-      background: #1a1a20;
+      border: 2px solid #383844;
+      background: #1a191e;
       overflow: hidden;
     }
     .block-head {
@@ -114,8 +268,9 @@
       border: none;
       background: transparent;
       color: inherit;
-      font-size: 18px;
-      font-weight: 600;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 800;
       cursor: pointer;
       text-align: left;
     }
@@ -131,13 +286,30 @@
     }
 
     .card {
-      border: 1px solid #32323a;
-      border-radius: 12px;
-      background: #1e1e24;
-      padding: 12px 14px;
+      position: relative;
+      border: 2px solid var(--uno-red);
+      background: #1e1c21;
+      color: #f7f3ea;
+      padding: 14px 16px;
       display: grid;
       gap: 8px;
+      border-radius: 10px;
     }
+    .card::before,
+    .card::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      background: #131214;
+      border: 2px solid var(--uno-red);
+      border-radius: 50%;
+      transform: translateY(-50%);
+    }
+    .card::before { left: -8px; }
+    .card::after { right: -8px; }
+
     .card-top {
       display: flex;
       align-items: center;
@@ -150,32 +322,34 @@
       background: none;
       padding: 0;
       color: inherit;
+      font-family: inherit;
       font-size: 17px;
-      font-weight: 600;
+      font-weight: 900;
       text-align: left;
       cursor: pointer;
     }
     .fmt-btn.selected {
-      color: #ff9a76;
+      color: var(--acid-lime);
       text-decoration: underline;
     }
     .info-btn {
       width: 30px;
       height: 30px;
       border-radius: 50%;
-      border: 1px solid #3e3e48;
-      background: #141416;
-      color: #d4d4dc;
+      border: 2px solid var(--acid-cyan);
+      background: #121216;
+      color: var(--acid-cyan);
       font-style: italic;
-      font-weight: 700;
+      font-weight: 900;
       cursor: pointer;
       flex-shrink: 0;
     }
     .tip {
       display: none;
       padding-top: 8px;
-      border-top: 1px solid #2d2d36;
-      color: #d0d0dc;
+      border-top: 1px dashed rgba(255,255,255,0.25);
+      color: #e4e1ea;
+      font-family: system-ui, -apple-system, sans-serif;
       font-size: 13px;
       line-height: 1.45;
     }
@@ -185,9 +359,10 @@
     }
 
     .panel {
-      border: 1px solid #32323a;
-      border-radius: 14px;
-      background: #1a1a20;
+      border: 2px solid rgba(255,255,255,0.24);
+      border-radius: 16px;
+      background: rgba(24, 23, 29, 0.92);
+      backdrop-filter: blur(8px);
       padding: 20px;
       display: grid;
       gap: 16px;
@@ -200,91 +375,81 @@
       gap: 10px;
       grid-template-rows: auto auto auto minmax(0, 1fr) auto;
     }
-    .color-note {
+
+    .notice-strip {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid var(--uno-red);
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(217, 27, 36, 0.22), rgba(255, 46, 147, 0.14));
+      display: grid;
+      gap: 6px;
+      justify-items: center;
+    }
+    .notice-head {
       margin: 0;
       font-size: 16px;
-      line-height: 1.45;
-      max-width: 520px;
+      font-weight: 900;
+      color: var(--acid-lime);
+      letter-spacing: 0.02em;
     }
-    .swatch-demo {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-    }
-    .swatch {
-      width: 96px;
-      height: 58px;
-      border-radius: 10px;
-      border: 1px solid #4b4b58;
-      display: grid;
-      place-items: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: #fff;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.65);
-    }
-    .swatch-rgb { background: rgb(255, 0, 0); }
-    .swatch-cmyk { background: rgb(201, 24, 34); }
-    .swatch-wide { background: rgb(235, 22, 22); }
-    .swatch-arrow { font-size: 22px; color: #b8b8c8; }
-
     .link-btn {
       background: none;
       border: none;
-      padding: 4px 8px;
-      color: #b8b8c8;
+      padding: 4px 10px;
+      color: var(--acid-cyan);
       text-decoration: underline;
-      font: inherit;
+      font-family: system-ui, -apple-system, sans-serif;
       font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
     }
-    .link-btn:hover { color: #f4f4f6; }
 
     .upload-label {
       width: 100%;
-      padding: 22px;
-      border: 1px dashed #525262;
-      border-radius: 14px;
-      background: #15151a;
+      padding: 24px;
+      border: 2.5px dashed var(--acid-cyan);
+      border-radius: 16px;
+      background: rgba(14, 15, 22, 0.85);
       cursor: pointer;
       display: grid;
       gap: 6px;
       place-items: center;
+      transition: border-color 0.16s ease, transform 0.16s ease;
     }
-    .upload-label:hover { border-color: #8c8ca0; }
-    .upload-label strong { font-size: 17px; }
-    .upload-label small { color: #9e9eb0; font-size: 13px; }
+    .upload-label:hover {
+      border-color: var(--acid-lime);
+      transform: translateY(-2px);
+    }
+    .upload-label strong { font-size: 18px; color: #fff; }
+    .upload-label small { color: #b9b9cc; font-family: system-ui, sans-serif; font-size: 13px; }
 
-    .crop-grid {
+    .crop-grid, .preset-grid {
       width: 100%;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
     }
     @media (max-width: 600px) {
-      .crop-grid { grid-template-columns: 1fr; }
+      .crop-grid, .preset-grid { grid-template-columns: 1fr; }
     }
-    .crop-btn {
+    .crop-btn, .preset-btn {
       padding: 12px;
-      border: 1px solid #32323a;
-      border-radius: 12px;
-      background: #1e1e24;
-      color: inherit;
+      border: 2px solid #444454;
+      border-radius: 10px;
+      background: #16161d;
+      color: #f4f4f8;
+      font-family: system-ui, sans-serif;
       cursor: pointer;
-      font-size: 15px;
-      font-weight: 600;
-    }
-    .screen.crop-fit .crop-btn {
-      padding: 9px 10px;
       font-size: 14px;
+      font-weight: 800;
     }
-    .crop-btn.active {
-      border-color: #ff9a76;
-      background: #282324;
+    .crop-btn.active, .preset-btn.active {
+      border-color: var(--acid-lime);
+      background: var(--uno-red);
+      color: #fff;
     }
 
-    /* Тумблер ориентации с бегунком влево/вправо */
     .orient-wrap {
       width: 100%;
       display: flex;
@@ -293,35 +458,28 @@
       gap: 12px;
     }
     .orient-label {
+      font-family: system-ui, sans-serif;
       font-size: 14px;
       color: #9e9eb0;
       user-select: none;
-      transition: color 0.18s ease;
     }
-    .orient-label.active {
-      color: #f4f4f6;
-      font-weight: 600;
-    }
+    .orient-label.active { color: #fff; font-weight: 800; }
     .orient-switch {
       position: relative;
       width: 68px;
       height: 36px;
       padding: 3px;
       border-radius: 999px;
-      border: 1px solid #484856;
-      background: #141418;
+      border: 2px solid var(--acid-cyan);
+      background: #121218;
       cursor: pointer;
-      transition: border-color 0.18s ease, background 0.18s ease;
-    }
-    .orient-switch:hover {
-      border-color: #7c7c90;
     }
     .orient-thumb {
       display: block;
       width: 28px;
       height: 28px;
       border-radius: 50%;
-      background: #ff9a76;
+      background: var(--acid-lime);
       transform: translateX(0);
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -339,16 +497,18 @@
     .file-tab {
       padding: 6px 12px;
       border-radius: 999px;
-      border: 1px solid #32323a;
-      background: #141418;
-      color: #d0d0dc;
-      font-size: 13px;
+      border: 1.5px solid #444454;
+      background: #121218;
+      color: #dcdce8;
+      font-family: system-ui, sans-serif;
+      font-size: 12px;
       cursor: pointer;
     }
     .file-tab.active {
-      border-color: #ff9a76;
-      color: #ff9a76;
+      border-color: var(--acid-pink);
+      color: var(--acid-lime);
     }
+
     .canvas-stage {
       width: 100%;
       height: 100%;
@@ -362,20 +522,40 @@
       max-height: 100%;
       width: auto;
       height: auto;
-      border: 1px solid #444452;
+      border: 2px solid var(--acid-cyan);
       background: #fff;
-      border-radius: 4px;
+      border-radius: 6px;
+      box-shadow: 0 0 0 4px rgba(217, 27, 36, 0.35);
     }
 
-    .spinner {
-      width: 48px;
-      height: 48px;
-      border: 4px solid #2e2e38;
-      border-top-color: #f4f4f6;
-      border-radius: 50%;
-      animation: spin 0.9s linear infinite;
+    .color-note {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      max-width: 540px;
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
+    .swatch-demo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .swatch {
+      width: 98px;
+      height: 58px;
+      border-radius: 10px;
+      border: 2px solid #fff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .swatch-rgb { background: rgb(255, 0, 0); }
+    .swatch-cmyk { background: rgb(201, 24, 34); }
+    .swatch-wide { background: rgb(235, 22, 22); }
+    .swatch-arrow { font-size: 22px; color: var(--acid-lime); }
 
     .done-actions {
       width: 100%;
@@ -386,17 +566,26 @@
     @media (max-width: 480px) {
       .done-actions { grid-template-columns: 1fr; }
     }
-
     .status {
+      font-family: system-ui, sans-serif;
       font-size: 13px;
-      color: #9e9eb0;
-      text-align: left;
+      color: var(--acid-lime);
     }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(255,255,255,0.2);
+      border-top-color: var(--acid-pink);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(8, 8, 12, 0.78);
       display: grid;
       place-items: center;
       padding: 20px;
@@ -404,25 +593,27 @@
     }
     .modal {
       width: 100%;
-      max-width: 520px;
-      background: #1a1a20;
-      border: 1px solid #3c3c48;
+      max-width: 540px;
+      background: #17161c;
+      color: #f6f4fa;
+      border: 2.5px solid var(--uno-red);
       border-radius: 16px;
       padding: 22px;
       display: grid;
       gap: 12px;
       text-align: left;
+      box-shadow: 10px 10px 0 var(--acid-pink);
     }
-    .modal h3 { margin: 0; font-size: 19px; }
-    .modal p { margin: 0; font-size: 14px; line-height: 1.5; color: #d0d0dc; }
+    .modal h3 { margin: 0; font-size: 19px; color: var(--acid-lime); }
+    .modal p { margin: 0; font-family: system-ui, sans-serif; font-size: 14px; line-height: 1.5; }
     .spec-list {
       margin: 0;
       padding-left: 18px;
       display: grid;
       gap: 6px;
+      font-family: system-ui, sans-serif;
       font-size: 13.5px;
       line-height: 1.45;
-      color: #dcdce8;
     }
     .custom-fields {
       display: grid;
@@ -433,9 +624,9 @@
       width: 100%;
       padding: 10px;
       border-radius: 10px;
-      border: 1px solid #3e3e48;
-      background: #141416;
-      color: #f4f4f6;
+      border: 1.5px solid #4d4d5e;
+      background: #101014;
+      color: #fff;
       font-size: 15px;
     }
     .modal-actions {
@@ -443,107 +634,40 @@
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
-    .pub-menu {
-      display: grid;
-      gap: 12px;
-      text-align: left;
-    }
-    .pub-card {
-      width: 100%;
-      border: 1px solid #32323a;
-      border-radius: 14px;
-      background: #1a1a20;
-      padding: 18px 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      color: inherit;
-      font-size: 17px;
-      cursor: pointer;
-    }
-    .pub-card:hover { border-color: #6b6b78; }
-    .notice-strip {
-      width: 100%;
-      display: grid;
-      gap: 8px;
-      justify-items: center;
-    }
-    .notice-head {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-      color: #ff9a76;
-    }
-    .preset-grid {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
-    @media (max-width: 580px) {
-      .preset-grid { grid-template-columns: 1fr; }
-    }
-    .preset-btn {
-      padding: 12px;
-      border: 1px solid #32323a;
-      border-radius: 12px;
-      background: #1e1e24;
-      color: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .preset-btn.active {
-      border-color: #ff9a76;
-      background: #282324;
-    }
   </style>
 </head>
-<body>
+<body class="theme-home">
   <!-- Экран 1: Заглавный -->
   <main id="screenHome" class="screen">
-    <h1 id="headline">Куда макет держит путь?</h1>
-    <nav class="paths" aria-label="Выбор пути макета">
-      <button id="btnPrint" class="path-btn" type="button">
-        <span>Напечатать</span><span aria-hidden="true">→</span>
-      </button>
-      <button id="btnPublish" class="path-btn" type="button">
-        <span>Выложить</span><span aria-hidden="true">→</span>
-      </button>
-    </nav>
+    <div class="poster-frame">
+      <h1 id="headline">Куда макет держит путь?</h1>
+      <nav class="paths" aria-label="Выбор пути макета">
+        <button id="btnPrint" class="path-btn" type="button">
+          <span>Напечатать</span><span aria-hidden="true">→</span>
+        </button>
+        <button id="btnPublish" class="path-btn" type="button">
+          <span>Выложить</span><span aria-hidden="true">→</span>
+        </button>
+      </nav>
+    </div>
   </main>
 
-  <!-- Ветка «Выложить»: список категорий как в «Печать» -->
+  <!-- Ветка «Выложить»: список категорий -->
   <section id="screenPublish" class="screen hidden" aria-label="Выложить макет">
     <button id="btnBackFromPublish" class="back-btn back-top" type="button">← Назад</button>
-    <div>
-      <h2>Выложить</h2>
-    </div>
-
+    <div><h2>Выложить</h2></div>
     <div class="pub-menu">
-      <button class="pub-card" type="button" data-pub-cat="music">
-        <span>Музыка</span><span aria-hidden="true">→</span>
-      </button>
-      <button class="pub-card" type="button" data-pub-cat="marketplaces">
-        <span>Маркетплейсы</span><span aria-hidden="true">→</span>
-      </button>
-      <button class="pub-card" type="button" data-pub-cat="social">
-        <span>Соцсети</span><span aria-hidden="true">→</span>
-      </button>
-      <button class="pub-card" type="button" data-pub-cat="extras">
-        <span>Ещё штучки</span><span aria-hidden="true">→</span>
-      </button>
+      <button class="pub-card" type="button" data-pub-cat="music"><span>Музыка</span><span aria-hidden="true">→</span></button>
+      <button class="pub-card" type="button" data-pub-cat="marketplaces"><span>Маркетплейсы</span><span aria-hidden="true">→</span></button>
+      <button class="pub-card" type="button" data-pub-cat="social"><span>Соцсети</span><span aria-hidden="true">→</span></button>
+      <button class="pub-card" type="button" data-pub-cat="extras"><span>Ещё штучки</span><span aria-hidden="true">→</span></button>
     </div>
   </section>
 
-  <!-- Экран внутри категории «Выложить» (например, «Музыка» -> плашка «Обложка релиза») -->
+  <!-- Экран внутри категории «Выложить» -->
   <section id="screenPubFormats" class="screen hidden" aria-label="Форматы публикации">
     <button id="btnBackToPublishMenu" class="back-btn back-top" type="button">← К категориям</button>
-    <div>
-      <h2 id="pubFormatsTitle">Музыка</h2>
-    </div>
-
+    <div><h2 id="pubFormatsTitle">Музыка</h2></div>
     <div id="pubFormatsList" class="sections"></div>
   </section>
 
@@ -603,23 +727,21 @@
       </div>
 
       <div id="pubDownloadStatus" class="status" style="text-align: center;"></div>
-
       <button id="btnPubStartOver" class="link-btn" type="button">Подготовить ещё один</button>
     </div>
   </section>
 
-  <!-- Модалка памятки для ветки «Выложить» -->
+  <!-- Модалки ветки «Выложить» -->
   <div id="pubNoticeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pubNoticeTitle">
     <div class="modal">
       <h3 id="pubNoticeTitle">Памятка</h3>
       <p id="pubNoticeFree"></p>
-      <p id="pubNoticeAvgHead" style="font-weight: 600; color: #f4f4f6;"></p>
+      <p id="pubNoticeAvgHead" style="font-weight: 700; color: #fff;"></p>
       <ul id="pubNoticeList" class="spec-list"></ul>
       <button id="btnClosePubNotice" class="action-btn primary" type="button">Понятно</button>
     </div>
   </div>
 
-  <!-- Модалка лимита для ветки «Выложить» -->
   <div id="pubLimitModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pubLimitTitle">
     <div class="modal">
       <h3 id="pubLimitTitle">Ограничение бесплатной версии</h3>
@@ -631,31 +753,24 @@
   <!-- Экран 2: Выбор вида печати -->
   <section id="screenPrintKind" class="screen hidden" aria-label="Выбор вида печати">
     <button id="btnBackHome" class="back-btn back-top" type="button">← Назад</button>
-
     <div>
       <h2>Выберите вид печати:</h2>
       <p id="kindSubtitle" class="subtitle"></p>
     </div>
-
     <div class="sections">
       <div class="card" data-kind-card="wide">
         <div class="card-top">
           <button id="btnKindWide" class="fmt-btn" type="button">Широкоформатная</button>
           <button class="info-btn" type="button" data-kind-info="wide" aria-label="Информация о широкоформатной печати">i</button>
         </div>
-        <div class="tip">
-          320 × 450 мм и больше. Настройки выстраиваются конкретно под широкоформатную печать.
-        </div>
+        <div class="tip">320 × 450 мм и больше. Настройки выстраиваются конкретно под широкоформатную печать.</div>
       </div>
-
       <div class="card" data-kind-card="digital">
         <div class="card-top">
           <button id="btnKindDigital" class="fmt-btn" type="button">Цифровая</button>
           <button class="info-btn" type="button" data-kind-info="digital" aria-label="Информация о цифровой печати">i</button>
         </div>
-        <div class="tip">
-          320 × 450 мм и меньше. Настройки выстраиваются конкретно под цифровую печать.
-        </div>
+        <div class="tip">320 × 450 мм и меньше. Настройки выстраиваются конкретно под цифровую печать.</div>
       </div>
     </div>
   </section>
@@ -663,27 +778,22 @@
   <!-- Экран 3: Выбор формата печати -->
   <section id="screenPrintFormats" class="screen hidden" aria-label="Выбор формата печати">
     <button id="btnBackToKind" class="back-btn back-top" type="button">← К виду печати</button>
-
     <div>
       <h2 id="formatsTitle">Выберите формат печати:</h2>
       <p id="printSubtitle" class="subtitle"></p>
     </div>
-
     <div id="sections" class="sections"></div>
   </section>
 
   <!-- Экран 4: Пометка о цвете + загрузка -->
   <section id="screenUpload" class="screen hidden" aria-label="Подготовка и загрузка изображения">
     <button id="btnBackToFormats" class="back-btn back-top" type="button">← К форматам</button>
-
     <h2 id="uploadTitle">Печать</h2>
-
     <div class="panel">
       <p id="colorNote" class="color-note"></p>
       <div id="swatchDemo" class="swatch-demo"></div>
       <button id="btnOpenDetails" class="link-btn" type="button">Подробнее о вносимых изменениях</button>
     </div>
-
     <label class="upload-label" for="photoInput">
       <strong>+ Добавить изображение</strong>
       <small>JPG, PNG или WebP · до 3 файлов за раз</small>
@@ -694,40 +804,23 @@
   <!-- Экран 5: Как обрезать / разместить -->
   <section id="screenCrop" class="screen crop-fit hidden" aria-label="Выбор обрезки">
     <button id="btnBackToUpload" class="back-btn back-top" type="button">← Заменить фото</button>
-
     <h2 id="cropTitle">Как разместить под формат?</h2>
-
     <div class="panel">
       <div class="crop-grid" role="group" aria-label="Режимы размещения">
         <button class="crop-btn active" type="button" data-crop="stretch">С растяжкой</button>
         <button class="crop-btn" type="button" data-crop="fit">Оставить белые поля</button>
         <button class="crop-btn" type="button" data-crop="crop">Вырезать</button>
       </div>
-
       <div class="orient-wrap">
         <span id="labelLandscape" class="orient-label active">Альбомная</span>
-        <button
-          id="orientToggle"
-          class="orient-switch"
-          type="button"
-          role="switch"
-          aria-checked="false"
-          aria-label="Переключить ориентацию: альбомная или книжная"
-        >
+        <button id="orientToggle" class="orient-switch" type="button" role="switch" aria-checked="false" aria-label="Переключить ориентацию: альбомная или книжная">
           <span class="orient-thumb" aria-hidden="true"></span>
         </button>
         <span id="labelPortrait" class="orient-label">Книжная</span>
       </div>
-
       <div id="fileTabs" class="file-tabs" aria-label="Загруженные файлы"></div>
-
-      <div class="canvas-stage">
-        <canvas id="fmtCanvas" width="360" height="509"></canvas>
-      </div>
-
-      <button id="btnProcess" class="action-btn primary" type="button" style="width: 100%; padding: 14px 20px;">
-        Готово, собрать файл →
-      </button>
+      <div class="canvas-stage"><canvas id="fmtCanvas" width="360" height="509"></canvas></div>
+      <button id="btnProcess" class="action-btn primary" type="button" style="width: 100%; padding: 14px 20px;">Готово, собрать файл →</button>
     </div>
   </section>
 
@@ -735,7 +828,7 @@
   <section id="screenLoading" class="screen hidden" aria-label="Идёт подготовка файла">
     <div class="panel" style="padding: 44px 20px;">
       <div class="spinner" aria-hidden="true"></div>
-      <div id="loadingText" style="font-size: 17px; color: #d0d0dc;">Готовим файл…</div>
+      <div id="loadingText" style="font-size: 17px; color: #dcdce8;">Готовим файл…</div>
     </div>
   </section>
 
@@ -744,19 +837,16 @@
     <div class="panel" style="padding: 32px 20px;">
       <h2>Готово!</h2>
       <p class="subtitle" style="margin-top: 0;">Скачать файл в:</p>
-
       <div class="done-actions">
         <button id="btnDownloadJpg" class="action-btn primary" type="button">JPEG</button>
         <button id="btnDownloadPdf" class="action-btn primary" type="button">PDF</button>
       </div>
-
       <div id="downloadStatus" class="status" style="text-align: center;"></div>
-
       <button id="btnStartOver" class="link-btn" type="button">Подготовить ещё один</button>
     </div>
   </section>
 
-  <!-- Модальное окно с технической информацией о вносимых изменениях -->
+  <!-- Модалки ветки «Печать» -->
   <div id="detailsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
       <h3 id="modalTitle">Технический регламент подготовки</h3>
@@ -766,7 +856,6 @@
     </div>
   </div>
 
-  <!-- Всплывающее предупреждение при превышении лимита файлов -->
   <div id="limitModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="limitTitle">
     <div class="modal">
       <h3 id="limitTitle">Ограничение бесплатной версии</h3>
@@ -775,7 +864,6 @@
     </div>
   </div>
 
-  <!-- Модальное окно для «Свой вариант» -->
   <div id="customModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="customTitle">
     <div class="modal">
       <h3 id="customTitle">Свой размер</h3>
@@ -885,6 +973,21 @@
         done: document.getElementById('screenDone')
       };
 
+      const THEMES = {
+        home: 'theme-home',
+        publish: 'theme-publish',
+        pubFormats: 'theme-pub-formats',
+        pubUpload: 'theme-pub-upload',
+        pubCrop: 'theme-pub-crop',
+        pubDone: 'theme-pub-done',
+        kind: 'theme-print',
+        formats: 'theme-print',
+        upload: 'theme-print',
+        crop: 'theme-print',
+        loading: 'theme-print',
+        done: 'theme-print'
+      };
+
       const sectionsEl = document.getElementById('sections');
       const canvas = document.getElementById('fmtCanvas');
       const detailsModal = document.getElementById('detailsModal');
@@ -901,6 +1004,8 @@
       function showScreen(target) {
         Object.values(screens).forEach((s) => s.classList.add('hidden'));
         target.classList.remove('hidden');
+        const key = Object.keys(screens).find((k) => screens[k] === target) || 'home';
+        document.body.className = THEMES[key] || 'theme-home';
         if (target === screens.crop) {
           requestAnimationFrame(() => {
             syncCanvasDimensions();
@@ -1375,6 +1480,9 @@
       document.getElementById('btnCancelCustom').addEventListener('click', () => {
         customModal.classList.add('hidden');
       });
+      customModal.addEventListener('click', (e) => {
+        if (e.target === customModal) customModal.classList.add('hidden');
+      });
       document.getElementById('btnApplyCustom').addEventListener('click', () => {
         const rawW = Number(document.getElementById('customW').value);
         const rawH = Number(document.getElementById('customH').value);
@@ -1523,10 +1631,9 @@
               noticeAvgHead: 'Усреднённые требования для популярных площадок',
               noticeSpecs: [
                 'Пропорции: 1:1 (квадрат), ориентир от 3000×3000 px без апскейла из мелкого исходника.',
-                'Spotify (справка): 1:1, 640–10000 px по стороне, sRGB, 24-bit, без лишнего пересчёта; форматы TIFF / PNG / JPG.',
-                'Apple Music (справка): 1:1, RGB, рекомендуемый мастер от 3000×3000 px (в гайдах артистов встречаются 4000×4000 px); JPG / PNG.',
-                'Яндекс Музыка: финальные допуски и запреты (рамок, промо-текста, логотипов, водяных знаков) уточняются у дистрибьютора и в кабинете площадки.',
-                'Расширения: площадки принимают PNG / JPG (часть дистрибьюторов — TIFF на доставке).'
+                'Spotify (справка): 1:1, 640–10000 px по стороне, sRGB, 24-bit; TIFF / PNG / JPG.',
+                'Apple Music (справка): 1:1, RGB, мастер от 3000×3000 px; JPG / PNG.',
+                'Яндекс Музыка: финальные допуски и запреты уточняются у дистрибьютора и в кабинете площадки.'
               ],
               primaryExt: 'png',
               presets: [],
@@ -1749,7 +1856,7 @@
         if (pubConfig.preset.mode === 'carousel3') {
           const c = pubCanvas.getContext('2d');
           c.save();
-          c.strokeStyle = 'rgba(255, 154, 118, 0.9)';
+          c.strokeStyle = '#ff2e93';
           c.setLineDash([6, 6]);
           c.lineWidth = 2;
           const third = pubCanvas.width / 3;
