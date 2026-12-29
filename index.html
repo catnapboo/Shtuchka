@@ -10,14 +10,14 @@
   <style>
     :root {
       --paper: #faf9f6;
-      --ink: #121216;
-      --muted: #4b4d5c;
+      --ink: #14151a;
+      --muted: #5a5e70;
       --blur-red: #ff1e2d;
-      --magenta: #ff1b8d;
-      --acid-lime: #a7f418;
+      --magenta: #e61e7a;
+      --acid-lime: #88d616;
       --cobalt: #2235d8;
-      --lemon: #ffe61b;
-      --aqua: #17c7de;
+      --lemon: #ffe226;
+      --surface: #ffffff;
     }
 
     * { box-sizing: border-box; }
@@ -26,21 +26,15 @@
       min-height: 100dvh;
       display: grid;
       place-items: center;
-      padding: 78px 24px 48px;
+      padding: 96px 36px 72px;
       background: var(--paper);
       color: var(--ink);
       font-family: "Syne", sans-serif;
       overflow-x: hidden;
       position: relative;
-      transition: background 0.3s ease;
     }
 
-    body.theme-publish .spray-1 { transform: translate(28px, -14px) scale(1.06); }
-    body.theme-publish .spray-2 { transform: translate(-24px, 18px) scale(1.05); }
-    body.theme-print .spray-1 { transform: translate(-18px, 20px) scale(0.96); }
-    body.theme-print .spray-3 { transform: translate(-26px, -12px) scale(1.1); }
-
-    /* Слой граффити/баллончика и штрихов */
+    /* Мягкий воздух фона без перегруза */
     .spray-layer {
       position: fixed;
       inset: 0;
@@ -50,41 +44,31 @@
     }
     .spray-blob {
       position: absolute;
-      border-radius: 48% 52% 41% 59% / 55% 38% 62% 45%;
-      filter: blur(28px);
-      opacity: 0.42;
-      mix-blend-mode: multiply;
-      transition: transform 0.55s ease;
+      border-radius: 50%;
+      filter: blur(64px);
+      opacity: 0.18;
     }
     .spray-1 {
-      width: 340px;
-      height: 260px;
-      top: 5%;
-      left: 4%;
-      background: radial-gradient(circle, var(--magenta) 0%, transparent 72%);
+      width: 420px;
+      height: 360px;
+      top: -60px;
+      left: -80px;
+      background: var(--blur-red);
     }
     .spray-2 {
-      width: 360px;
-      height: 280px;
-      bottom: 4%;
-      right: 4%;
-      background: radial-gradient(circle, var(--acid-lime) 0%, transparent 74%);
+      width: 460px;
+      height: 380px;
+      bottom: -90px;
+      right: -90px;
+      background: var(--acid-lime);
     }
     .spray-3 {
-      width: 300px;
-      height: 240px;
-      top: 48%;
-      right: 14%;
-      background: radial-gradient(circle, var(--cobalt) 0%, transparent 72%);
-      opacity: 0.25;
-    }
-    .spray-4 {
-      width: 240px;
-      height: 220px;
-      bottom: 14%;
-      left: 10%;
-      background: radial-gradient(circle, var(--blur-red) 0%, transparent 72%);
-      opacity: 0.28;
+      width: 340px;
+      height: 300px;
+      top: 40%;
+      right: 12%;
+      background: var(--magenta);
+      opacity: 0.1;
     }
 
     .sketch-lines {
@@ -98,20 +82,59 @@
 
     .screen {
       width: 100%;
-      max-width: 760px;
+      max-width: 920px;
       display: grid;
-      gap: 22px;
+      gap: 32px;
       position: relative;
       z-index: 2;
     }
     .screen.crop-fit {
-      height: calc(100dvh - 110px);
-      max-height: calc(100dvh - 110px);
-      gap: 12px;
+      height: calc(100dvh - 132px);
+      max-height: calc(100dvh - 132px);
+      gap: 18px;
       grid-template-rows: auto minmax(0, 1fr);
       overflow: hidden;
     }
     .hidden { display: none !important; }
+
+    /* Главный экран: больше воздуха + срез яблока */
+    .home-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(240px, 0.75fr);
+      gap: 48px;
+      align-items: center;
+      padding: 16px 0;
+    }
+    @media (max-width: 780px) {
+      .home-grid {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+      .apple-slice-wrap {
+        max-width: 280px;
+        justify-self: center;
+      }
+    }
+
+    .apple-slice-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      justify-self: end;
+    }
+    .apple-slice-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 18px 28px rgba(20, 21, 26, 0.12));
+    }
+    .apple-caption {
+      margin-top: 10px;
+      text-align: right;
+      font-family: "Caveat", cursive;
+      font-size: 21px;
+      color: var(--muted);
+    }
 
     /* Красное размытое название + чёткий слой рядом */
     .brand-lockup {
@@ -119,25 +142,24 @@
       display: inline-flex;
       align-items: baseline;
       gap: 14px;
-      margin-bottom: 6px;
+      margin-bottom: 18px;
       flex-wrap: wrap;
     }
     .brand-blur {
       font-family: "Syne", sans-serif;
-      font-size: clamp(34px, 6vw, 62px);
+      font-size: clamp(38px, 6.2vw, 66px);
       font-weight: 800;
       letter-spacing: -0.04em;
       color: var(--blur-red);
       filter: blur(7.5px);
-      opacity: 0.92;
+      opacity: 0.9;
       user-select: none;
-      line-height: 0.9;
+      line-height: 0.92;
     }
     .brand-sharp {
-      position: relative;
-      margin-left: -48px;
+      margin-left: -52px;
       font-family: "Syne", sans-serif;
-      font-size: clamp(28px, 4.6vw, 46px);
+      font-size: clamp(30px, 4.6vw, 48px);
       font-weight: 800;
       letter-spacing: -0.03em;
       color: var(--ink);
@@ -145,103 +167,73 @@
     }
     .brand-hand {
       font-family: "Caveat", cursive;
-      font-size: clamp(24px, 3.4vw, 34px);
+      font-size: clamp(24px, 3.2vw, 34px);
       font-weight: 700;
       color: var(--magenta);
-      transform: rotate(-4deg);
+      transform: rotate(-3deg);
     }
 
     h1, h2 {
       margin: 0;
       font-family: "Syne", sans-serif;
-      font-size: clamp(28px, 5vw, 50px);
+      font-size: clamp(30px, 4.8vw, 52px);
       font-weight: 800;
-      line-height: 0.96;
-      letter-spacing: -0.035em;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
     }
-    .screen.crop-fit h2 {
-      font-size: clamp(21px, 2.9vw, 29px);
-    }
+    .screen.crop-fit h2 { font-size: clamp(22px, 2.8vw, 30px); }
     .subtitle {
-      margin: 8px 0 0;
+      margin: 12px 0 0;
       color: var(--muted);
       font-family: "Caveat", cursive;
-      font-size: 22px;
+      font-size: 24px;
       line-height: 1.25;
-    }
-
-    /* Срез стопки страниц / глянцевое яблоко в разрезе */
-    .page-cut {
-      position: relative;
-      background: #fff;
-      border: 1.5px solid var(--ink);
-      padding: 26px;
-      box-shadow:
-        4px 4px 0 var(--paper),
-        5px 5px 0 var(--ink),
-        9px 9px 0 var(--magenta),
-        13px 13px 0 var(--acid-lime);
-    }
-    .page-cut::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      right: -12px;
-      width: 10px;
-      height: 100%;
-      background: repeating-linear-gradient(
-        to bottom,
-        #fff 0px,
-        #fff 3px,
-        rgba(18, 18, 22, 0.25) 3px,
-        rgba(18, 18, 22, 0.25) 4px
-      );
-      border-right: 1px solid var(--ink);
     }
 
     .paths {
       display: flex;
       flex-wrap: wrap;
-      gap: 16px 20px;
+      gap: 18px;
       align-items: center;
-      margin-top: 18px;
+      margin-top: 32px;
     }
-
     .path-btn {
       appearance: none;
       border: 1.5px solid var(--ink);
-      background: linear-gradient(135deg, #fff 0%, #ffe7f3 100%);
+      background: var(--surface);
       color: var(--ink);
-      padding: 15px 26px;
+      padding: 18px 30px;
       font-family: "Syne", sans-serif;
-      font-size: clamp(20px, 3vw, 28px);
+      font-size: clamp(20px, 2.6vw, 26px);
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 12px;
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      gap: 14px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
     }
     .path-btn:last-child {
-      background: linear-gradient(135deg, var(--blur-red) 0%, var(--magenta) 68%, var(--lemon) 170%);
+      background: var(--ink);
       color: #fff;
     }
     .path-btn:hover {
-      transform: translate(-2px, -2px) rotate(-0.6deg);
-      box-shadow: 6px 6px 0 var(--acid-lime);
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--blur-red);
     }
     .hand-tag {
       font-family: "Caveat", cursive;
       font-size: 22px;
       font-weight: 700;
+      color: var(--magenta);
     }
+    .path-btn:last-child .hand-tag { color: var(--lemon); }
 
     .action-btn {
       appearance: none;
       border: 1.5px solid var(--ink);
-      padding: 13px 22px;
-      background: linear-gradient(135deg, var(--magenta), var(--blur-red));
-      color: #fff;
+      padding: 14px 24px;
+      background: var(--surface);
+      color: var(--ink);
       font-family: "Syne", sans-serif;
       font-size: 14px;
       font-weight: 800;
@@ -250,97 +242,90 @@
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     .action-btn:hover {
-      transform: translate(-1px, -1px) rotate(-0.5deg);
-      box-shadow: 4px 4px 0 var(--acid-lime);
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--blur-red);
     }
     .action-btn.primary {
-      background: linear-gradient(125deg, var(--cobalt) 0%, var(--blur-red) 62%, var(--lemon) 160%);
+      background: var(--blur-red);
+      color: #fff;
     }
 
     .back-btn {
       appearance: none;
       border: 1.5px solid var(--ink);
-      background: #fff;
-      padding: 7px 14px;
+      background: var(--surface);
+      padding: 8px 16px;
       color: var(--ink);
       font-family: "Caveat", cursive;
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 700;
       cursor: pointer;
     }
-    .back-btn:hover { background: var(--acid-lime); }
+    .back-btn:hover { background: var(--lemon); }
     .back-top {
       position: fixed;
-      top: 16px;
-      left: 20px;
+      top: 24px;
+      left: 36px;
       z-index: 40;
     }
 
     .pub-menu {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
+      gap: 20px;
     }
-    @media (max-width: 560px) { .pub-menu { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .pub-menu { grid-template-columns: 1fr; } }
     .pub-card {
       appearance: none;
       border: 1.5px solid var(--ink);
-      padding: 22px 20px;
-      background: linear-gradient(150deg, #fff, rgba(255, 27, 141, 0.22));
+      padding: 28px 24px;
+      background: var(--surface);
       color: var(--ink);
       font-family: "Syne", sans-serif;
-      font-size: 22px;
+      font-size: 23px;
       font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: space-between;
       cursor: pointer;
-      box-shadow: 5px 5px 0 var(--ink);
       transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
-    .pub-card:nth-child(2) { background: linear-gradient(150deg, #fff, rgba(167, 244, 24, 0.34)); }
-    .pub-card:nth-child(3) { background: linear-gradient(150deg, #fff, rgba(34, 53, 216, 0.24)); }
-    .pub-card:nth-child(4) { background: linear-gradient(150deg, #fff, rgba(255, 230, 27, 0.42)); }
     .pub-card:hover {
       transform: translate(-2px, -2px);
-      box-shadow: 8px 8px 0 var(--blur-red);
+      box-shadow: 6px 6px 0 var(--blur-red);
     }
 
-    .sections { display: grid; gap: 14px; }
-    .block { border-top: 1.5px solid var(--ink); padding-top: 10px; }
+    .sections { display: grid; gap: 18px; }
+    .block { border-top: 1.5px solid rgba(20, 21, 26, 0.22); padding-top: 14px; }
     .block-head {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 2px;
+      padding: 12px 4px;
       border: none;
       background: transparent;
       color: var(--ink);
       font-family: "Syne", sans-serif;
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 800;
       cursor: pointer;
       text-align: left;
     }
-    .block-body { display: none; flex-wrap: wrap; gap: 10px; padding: 6px 0 12px; }
+    .block-body { display: none; flex-wrap: wrap; gap: 14px; padding: 10px 0 16px; }
     .block.open .block-body { display: flex; }
 
     .card {
       position: relative;
-      padding: 11px 15px;
+      padding: 16px 18px;
       border: 1.5px solid var(--ink);
-      background: rgba(255, 255, 255, 0.92);
+      background: var(--surface);
       display: grid;
-      gap: 6px;
-      min-width: 152px;
-      box-shadow: 3px 3px 0 var(--cobalt);
+      gap: 10px;
+      min-width: 170px;
     }
-    .card:hover, .card.open {
-      border-color: var(--blur-red);
-      box-shadow: 5px 5px 0 var(--acid-lime);
-    }
-    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .card:hover, .card.open { box-shadow: 5px 5px 0 var(--blur-red); }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .fmt-btn {
       flex: 1;
       border: none;
@@ -348,17 +333,17 @@
       padding: 0;
       color: var(--ink);
       font-family: "Syne", sans-serif;
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 800;
       text-align: left;
       cursor: pointer;
     }
     .fmt-btn.selected { color: var(--blur-red); text-decoration: underline wavy var(--magenta); }
     .info-btn {
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border: 1.5px solid var(--ink);
-      background: var(--lemon);
+      background: var(--paper);
       color: var(--ink);
       font-family: "IBM Plex Mono", monospace;
       font-size: 12px;
@@ -367,44 +352,43 @@
     }
     .tip {
       display: none;
-      padding-top: 6px;
-      border-top: 1px dashed var(--ink);
+      padding-top: 8px;
+      border-top: 1px dashed rgba(20, 21, 26, 0.25);
       color: var(--muted);
       font-family: "Caveat", cursive;
-      font-size: 19px;
-      line-height: 1.2;
-      max-width: 34ch;
+      font-size: 20px;
+      line-height: 1.25;
+      max-width: 36ch;
     }
     .card.open .tip { display: block; }
     @media (hover: hover) { .card:hover .tip { display: block; } }
 
     .panel {
       border: 1.5px solid var(--ink);
-      background: rgba(255, 255, 255, 0.9);
-      padding: 22px;
+      background: var(--surface);
+      padding: 32px;
       display: grid;
-      gap: 16px;
+      gap: 22px;
       justify-items: center;
-      box-shadow: 6px 6px 0 var(--magenta), 10px 10px 0 var(--acid-lime);
     }
     .screen.crop-fit .panel {
       height: 100%;
       min-height: 0;
-      padding: 14px 16px;
-      gap: 10px;
+      padding: 18px 20px;
+      gap: 12px;
       grid-template-rows: auto auto auto minmax(0, 1fr) auto;
     }
 
     .notice-strip {
       width: 100%;
-      padding: 12px 16px;
+      padding: 16px 20px;
       border-left: 4px solid var(--blur-red);
-      background: linear-gradient(90deg, rgba(255, 30, 45, 0.14), rgba(255, 230, 27, 0.28), rgba(167, 244, 24, 0.22));
+      background: var(--paper);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
     .notice-head {
       margin: 0;
@@ -421,73 +405,73 @@
       color: var(--cobalt);
       text-decoration: underline;
       font-family: "Caveat", cursive;
-      font-size: 21px;
+      font-size: 22px;
       font-weight: 700;
       cursor: pointer;
     }
 
     .upload-label {
       width: 100%;
-      padding: 26px 20px;
+      padding: 36px 24px;
       border: 1.5px dashed var(--ink);
-      background: linear-gradient(135deg, #fff, rgba(167, 244, 24, 0.24));
+      background: var(--surface);
       cursor: pointer;
       display: grid;
-      gap: 4px;
+      gap: 6px;
       place-items: center;
     }
-    .upload-label:hover { box-shadow: 5px 5px 0 var(--magenta); }
+    .upload-label:hover { background: var(--paper); }
     .upload-label strong { font-family: "Syne", sans-serif; font-size: 20px; text-transform: uppercase; }
-    .upload-label small { color: var(--muted); font-family: "Caveat", cursive; font-size: 20px; }
+    .upload-label small { color: var(--muted); font-family: "Caveat", cursive; font-size: 21px; }
 
-    .crop-grid, .preset-grid { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .crop-grid, .preset-grid { width: 100%; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
     .crop-btn, .preset-btn {
-      padding: 8px 14px;
+      padding: 9px 16px;
       border: 1.5px solid var(--ink);
-      background: #fff;
+      background: var(--surface);
       color: var(--ink);
       font-family: "IBM Plex Mono", monospace;
       font-size: 12.5px;
       cursor: pointer;
     }
-    .crop-btn.active, .preset-btn.active { background: var(--blur-red); color: #fff; }
+    .crop-btn.active, .preset-btn.active { background: var(--ink); color: #fff; }
 
-    .orient-wrap { width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; }
-    .orient-label { font-family: "Caveat", cursive; font-size: 21px; font-weight: 700; color: var(--muted); user-select: none; }
-    .orient-label.active { color: var(--ink); text-decoration: underline var(--magenta); }
-    .orient-switch { position: relative; width: 62px; height: 30px; padding: 3px; border: 1.5px solid var(--ink); background: #fff; cursor: pointer; }
-    .orient-thumb { display: block; width: 22px; height: 22px; background: var(--blur-red); transform: translateX(0); transition: transform 0.2s ease, background 0.2s ease; }
-    .orient-switch[aria-checked="true"] .orient-thumb { transform: translateX(32px); background: var(--acid-lime); }
+    .orient-wrap { width: 100%; display: flex; align-items: center; justify-content: center; gap: 14px; }
+    .orient-label { font-family: "Caveat", cursive; font-size: 22px; font-weight: 700; color: var(--muted); user-select: none; }
+    .orient-label.active { color: var(--ink); text-decoration: underline var(--blur-red); }
+    .orient-switch { position: relative; width: 62px; height: 30px; padding: 3px; border: 1.5px solid var(--ink); background: var(--surface); cursor: pointer; }
+    .orient-thumb { display: block; width: 22px; height: 22px; background: var(--ink); transform: translateX(0); transition: transform 0.2s ease; }
+    .orient-switch[aria-checked="true"] .orient-thumb { transform: translateX(32px); background: var(--blur-red); }
 
     .file-tabs { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-    .file-tab { padding: 5px 11px; border: 1.5px solid var(--ink); background: #fff; font-family: "IBM Plex Mono", monospace; font-size: 12px; cursor: pointer; }
+    .file-tab { padding: 6px 12px; border: 1.5px solid var(--ink); background: var(--surface); font-family: "IBM Plex Mono", monospace; font-size: 12px; cursor: pointer; }
     .file-tab.active { background: var(--lemon); }
 
     .canvas-stage { width: 100%; height: 100%; min-height: 0; display: grid; place-items: center; overflow: hidden; }
-    canvas { max-width: 100%; max-height: 100%; width: auto; height: auto; background: #fff; border: 1.5px solid var(--ink); box-shadow: 6px 6px 0 var(--cobalt); }
+    canvas { max-width: 100%; max-height: 100%; width: auto; height: auto; background: #fff; border: 1.5px solid var(--ink); }
 
-    .color-note { margin: 0; font-family: "Caveat", cursive; font-size: 23px; line-height: 1.25; max-width: 56ch; text-align: center; }
-    .swatch-demo { display: flex; align-items: center; justify-content: center; gap: 14px; }
-    .swatch { width: 98px; height: 54px; border: 1.5px solid var(--ink); display: grid; place-items: center; font-family: "Silkscreen", monospace; font-size: 11px; color: #fff; }
+    .color-note { margin: 0; font-family: "Caveat", cursive; font-size: 24px; line-height: 1.3; max-width: 56ch; text-align: center; }
+    .swatch-demo { display: flex; align-items: center; justify-content: center; gap: 16px; }
+    .swatch { width: 104px; height: 56px; border: 1.5px solid var(--ink); display: grid; place-items: center; font-family: "Silkscreen", monospace; font-size: 11px; color: #fff; }
     .swatch-rgb { background: rgb(255, 0, 0); }
     .swatch-cmyk { background: rgb(198, 22, 34); }
     .swatch-wide { background: rgb(232, 26, 26); }
-    .swatch-arrow { font-family: "Caveat", cursive; font-size: 26px; font-weight: 700; color: var(--magenta); }
+    .swatch-arrow { font-family: "Caveat", cursive; font-size: 26px; font-weight: 700; color: var(--ink); }
 
-    .done-actions { width: 100%; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .done-actions { width: 100%; display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
     .status { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; color: var(--blur-red); }
 
-    .spinner { width: 44px; height: 44px; border: 3px solid rgba(34, 53, 216, 0.22); border-top-color: var(--blur-red); border-right-color: var(--acid-lime); animation: spin 0.85s linear infinite; }
+    .spinner { width: 44px; height: 44px; border: 3px solid rgba(20, 21, 26, 0.16); border-top-color: var(--blur-red); animation: spin 0.85s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(250, 249, 246, 0.84); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 20px; z-index: 50; }
-    .modal { width: 100%; max-width: 540px; background: #fff; border: 1.5px solid var(--ink); box-shadow: 8px 8px 0 var(--magenta), 12px 12px 0 var(--acid-lime); padding: 24px; display: grid; gap: 12px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(250, 249, 246, 0.86); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 24px; z-index: 50; }
+    .modal { width: 100%; max-width: 540px; background: var(--surface); border: 1.5px solid var(--ink); box-shadow: 8px 8px 0 var(--blur-red); padding: 28px; display: grid; gap: 14px; }
     .modal h3 { margin: 0; font-family: "Syne", sans-serif; font-size: 21px; text-transform: uppercase; color: var(--blur-red); }
-    .modal p { margin: 0; font-family: "IBM Plex Mono", monospace; font-size: 13px; line-height: 1.5; }
-    .spec-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-family: "IBM Plex Mono", monospace; font-size: 12.5px; line-height: 1.45; }
-    .custom-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .custom-fields input, .custom-fields select { width: 100%; padding: 10px 12px; border: 1.5px solid var(--ink); background: #fff; font-family: "IBM Plex Mono", monospace; font-size: 13.5px; }
-    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+    .modal p { margin: 0; font-family: "IBM Plex Mono", monospace; font-size: 13px; line-height: 1.55; }
+    .spec-list { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-family: "IBM Plex Mono", monospace; font-size: 12.5px; line-height: 1.5; }
+    .custom-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .custom-fields input, .custom-fields select { width: 100%; padding: 10px 12px; border: 1.5px solid var(--ink); background: var(--surface); font-family: "IBM Plex Mono", monospace; font-size: 13.5px; }
+    .modal-actions { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
   </style>
 </head>
 <body class="theme-home">
@@ -495,32 +479,68 @@
     <div class="spray-blob spray-1"></div>
     <div class="spray-blob spray-2"></div>
     <div class="spray-blob spray-3"></div>
-    <div class="spray-blob spray-4"></div>
   </div>
 
   <svg class="sketch-lines" viewBox="0 0 1200 800" fill="none" aria-hidden="true">
-    <path d="M110 640 C 310 380, 490 710, 760 280 S 1060 190, 1170 460" stroke="#ff1e2d" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round"/>
-    <path d="M60 120 L 290 80 L 470 150" stroke="#121216" stroke-opacity="0.24" stroke-width="1.4" stroke-dasharray="6 8"/>
-    <path d="M820 710 Q 940 590 1120 680" stroke="#ff1b8d" stroke-opacity="0.32" stroke-width="1.8"/>
+    <path d="M120 680 C 360 520, 680 760, 1080 540" stroke="#14151a" stroke-opacity="0.12" stroke-width="1.4" stroke-dasharray="6 10"/>
   </svg>
 
   <!-- Экран 1: Заглавный -->
   <main id="screenHome" class="screen">
-    <div class="page-cut">
-      <div class="brand-lockup" aria-label="SHTUCHKA">
-        <span class="brand-blur" aria-hidden="true">SHTUCHKA</span>
-        <span class="brand-sharp">SHTUCHKA</span>
-        <span class="brand-hand">удобная такая</span>
+    <div class="home-grid">
+      <div>
+        <div class="brand-lockup" aria-label="SHTUCHKA">
+          <span class="brand-blur" aria-hidden="true">SHTUCHKA</span>
+          <span class="brand-sharp">SHTUCHKA</span>
+          <span class="brand-hand">удобная такая</span>
+        </div>
+        <h1 id="headline">Куда макет держит путь?</h1>
+        <nav class="paths" aria-label="Выбор пути макета">
+          <button id="btnPrint" class="path-btn" type="button">
+            <span>Напечатать</span><span class="hand-tag" aria-hidden="true">print</span>
+          </button>
+          <button id="btnPublish" class="path-btn" type="button">
+            <span>Выложить</span><span class="hand-tag" aria-hidden="true">post</span>
+          </button>
+        </nav>
       </div>
-      <h1 id="headline">Куда макет держит путь?</h1>
-      <nav class="paths" aria-label="Выбор пути макета">
-        <button id="btnPrint" class="path-btn" type="button">
-          <span>Напечатать</span><span class="hand-tag" aria-hidden="true">print</span>
-        </button>
-        <button id="btnPublish" class="path-btn" type="button">
-          <span>Выложить</span><span class="hand-tag" aria-hidden="true">post</span>
-        </button>
-      </nav>
+
+      <div class="apple-slice-wrap" aria-hidden="true">
+        <svg class="apple-slice-svg" viewBox="0 0 320 360" fill="none">
+          <defs>
+            <linearGradient id="skinGrad" x1="40" y1="30" x2="280" y2="330" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ff2636"/>
+              <stop offset="55%" stop-color="#c90c1c"/>
+              <stop offset="100%" stop-color="#6b030c"/>
+            </linearGradient>
+            <radialGradient id="fleshGrad" cx="50%" cy="48%" r="54%">
+              <stop offset="0%" stop-color="#fffdf7"/>
+              <stop offset="78%" stop-color="#f5e6c4"/>
+              <stop offset="100%" stop-color="#e2bf8d"/>
+            </radialGradient>
+          </defs>
+          <!-- Внешняя кожура яблока -->
+          <path d="M160 66 C118 32, 34 52, 26 156 C18 258, 92 344, 134 342 C150 341, 155 332, 160 332 C165 332, 170 341, 186 342 C228 344, 302 258, 294 156 C286 52, 202 32, 160 66 Z" fill="url(#skinGrad)"/>
+          <!-- Мякоть в разрезе -->
+          <path d="M160 82 C124 52, 52 70, 45 160 C38 246, 100 322, 136 321 C150 320, 155 312, 160 312 C165 312, 170 320, 184 321 C220 322, 282 246, 275 160 C268 70, 196 52, 160 82 Z" fill="url(#fleshGrad)"/>
+          <!-- Сердцевина -->
+          <ellipse cx="160" cy="202" rx="34" ry="52" fill="#ead4a6" opacity="0.72"/>
+          <!-- Косточки -->
+          <ellipse cx="144" cy="184" rx="6.5" ry="12" transform="rotate(-22 144 184)" fill="#2b1610"/>
+          <ellipse cx="176" cy="184" rx="6.5" ry="12" transform="rotate(22 176 184)" fill="#2b1610"/>
+          <ellipse cx="147" cy="222" rx="6" ry="11" transform="rotate(18 147 222)" fill="#2b1610"/>
+          <ellipse cx="173" cy="222" rx="6" ry="11" transform="rotate(-18 173 222)" fill="#2b1610"/>
+          <!-- Черенок -->
+          <path d="M160 76 C162 44, 174 20, 194 12" stroke="#4a2c18" stroke-width="11" stroke-linecap="round"/>
+          <!-- Листик -->
+          <path d="M166 56 C198 34, 238 42, 250 66 C222 76, 190 74, 166 56 Z" fill="#68c918"/>
+          <!-- Глянцевый блик -->
+          <path d="M74 114 C60 142, 58 178, 66 206" stroke="#ffffff" stroke-opacity="0.55" stroke-width="7" stroke-linecap="round"/>
+          <!-- Капля сока -->
+          <path d="M256 248 C256 248, 272 274, 272 286 C272 295, 265 302, 256 302 C247 302, 240 295, 240 286 C240 274, 256 248, 256 248 Z" fill="#ff2636" opacity="0.88"/>
+        </svg>
+        <div class="apple-caption">срез под чистый макет</div>
+      </div>
     </div>
   </main>
 
@@ -592,7 +612,7 @@
 
   <!-- Экран «Выложить»: готово -->
   <section id="screenPubDone" class="screen hidden" aria-label="Файл для публикации готов">
-    <div class="panel" style="padding: 34px 24px;">
+    <div class="panel" style="padding: 40px 28px;">
       <h2>Готово!</h2>
       <p class="subtitle" style="margin-top: 0;">скачать файл в:</p>
 
@@ -701,7 +721,7 @@
 
   <!-- Экран 6: Загрузка -->
   <section id="screenLoading" class="screen hidden" aria-label="Идёт подготовка файла">
-    <div class="panel" style="padding: 44px 20px;">
+    <div class="panel" style="padding: 52px 24px;">
       <div class="spinner" aria-hidden="true"></div>
       <div id="loadingText" style="font-size: 17px; color: var(--ink);">Готовим файл…</div>
     </div>
@@ -709,7 +729,7 @@
 
   <!-- Экран 7: Готово! -->
   <section id="screenDone" class="screen hidden" aria-label="Файл готов">
-    <div class="panel" style="padding: 34px 24px;">
+    <div class="panel" style="padding: 40px 28px;">
       <h2>Готово!</h2>
       <p class="subtitle" style="margin-top: 0;">скачать файл в:</p>
       <div class="done-actions">
@@ -791,21 +811,21 @@
       };
 
       const FORMAT_SPECS = {
-        A0: { id: 'A0', label: 'A0', wMm: 1189, hMm: 841, tip: 'A0 — 1189 × 841 мм — знакомый под кличкой Ватман. Чтобы разглядеть, даже если −2 на оба глаза.' },
-        A1: { id: 'A1', label: 'A1', wMm: 841, hMm: 594, tip: 'A1 — 841 × 594 мм — половина Ватмана, но всё ещё масштаб для уверенного прищура.' },
-        A2: { id: 'A2', label: 'A2', wMm: 594, hMm: 420, tip: 'A2 — 594 × 420 мм — уже не лист в папке, но ещё не обои.' },
-        A3: { id: 'A3', label: 'A3', wMm: 420, hMm: 297, tip: 'A3 — 420 × 297 мм — два A4, которые решили держаться вместе.' },
-        A4: { id: 'A4', label: 'A4', wMm: 297, hMm: 210, tip: 'A4 — 297 × 210 мм — стандартный размер офисной бумаги, всё как все привыкли.' },
-        A5: { id: 'A5', label: 'A5', wMm: 210, hMm: 148, tip: 'A5 — 210 × 148 мм — ровно вдвое меньше A4, не опята, а апятый.' },
-        A6: { id: 'A6', label: 'A6', wMm: 148, hMm: 105, tip: 'A6 — 148 × 105 мм — карманный формат: влезает почти куда угодно, кроме совсем уж тесных мыслей.' },
-        B0: { id: 'B0', label: 'B0', wMm: 1414, hMm: 1000, tip: 'B0 — 1414 × 1000 мм — ещё шире Ватмана — когда хочется заявить о себе на весь квартал.' },
-        B1: { id: 'B1', label: 'B1', wMm: 1000, hMm: 707, tip: 'B1 — 1000 × 707 мм — половина B0, всё ещё для тех, кто не любит мелочиться.' },
-        B2: { id: 'B2', label: 'B2', wMm: 707, hMm: 500, tip: 'B2 — 707 × 500 мм — средний крупняк между плакатом и стеной.' },
-        B3: { id: 'B3', label: 'B3', wMm: 500, hMm: 353, tip: 'B3 — 500 × 353 мм — чуть просторнее A3, без драмы.' },
-        B4: { id: 'B4', label: 'B4', wMm: 353, hMm: 250, tip: 'B4 — 353 × 250 мм — чуть шире A4, когда хочется «ну капельку посвободнее».' },
-        B5: { id: 'B5', label: 'B5', wMm: 250, hMm: 176, tip: 'B5 — 250 × 176 мм — между A4 и A5 — компромисс для тех, кому оба кажутся не теми.' },
-        B6: { id: 'B6', label: 'B6', wMm: 176, hMm: 125, tip: 'B6 — 176 × 125 мм — компактный карманный формат с запасом относительно A6.' },
-        custom: { id: 'custom', label: 'Свой вариант', wMm: 210, hMm: 297, tip: 'Свой вариант — мм / см / px — если типография или душа просит нестандартные миллиметры, сантиметры или пиксели.' }
+        A0: { id: 'A0', label: 'A0', wMm: 1189, hMm: 841, tip: 'A0 — 1189 × 841 мм — Ватман.' },
+        A1: { id: 'A1', label: 'A1', wMm: 841, hMm: 594, tip: 'A1 — 841 × 594 мм — половина Ватмана.' },
+        A2: { id: 'A2', label: 'A2', wMm: 594, hMm: 420, tip: 'A2 — 594 × 420 мм — крупный лист.' },
+        A3: { id: 'A3', label: 'A3', wMm: 420, hMm: 297, tip: 'A3 — 420 × 297 мм — два A4.' },
+        A4: { id: 'A4', label: 'A4', wMm: 297, hMm: 210, tip: 'A4 — 297 × 210 мм — стандарт.' },
+        A5: { id: 'A5', label: 'A5', wMm: 210, hMm: 148, tip: 'A5 — 210 × 148 мм — половина A4.' },
+        A6: { id: 'A6', label: 'A6', wMm: 148, hMm: 105, tip: 'A6 — 148 × 105 мм — карманный.' },
+        B0: { id: 'B0', label: 'B0', wMm: 1414, hMm: 1000, tip: 'B0 — 1414 × 1000 мм.' },
+        B1: { id: 'B1', label: 'B1', wMm: 1000, hMm: 707, tip: 'B1 — 1000 × 707 мм.' },
+        B2: { id: 'B2', label: 'B2', wMm: 707, hMm: 500, tip: 'B2 — 707 × 500 мм.' },
+        B3: { id: 'B3', label: 'B3', wMm: 500, hMm: 353, tip: 'B3 — 500 × 353 мм.' },
+        B4: { id: 'B4', label: 'B4', wMm: 353, hMm: 250, tip: 'B4 — 353 × 250 мм.' },
+        B5: { id: 'B5', label: 'B5', wMm: 250, hMm: 176, tip: 'B5 — 250 × 176 мм.' },
+        B6: { id: 'B6', label: 'B6', wMm: 176, hMm: 125, tip: 'B6 — 176 × 125 мм.' },
+        custom: { id: 'custom', label: 'Свой вариант', wMm: 210, hMm: 297, tip: 'Свой размер в мм / см / px.' }
       };
 
       const BLOCKS_BY_KIND = {
@@ -848,21 +868,6 @@
         done: document.getElementById('screenDone')
       };
 
-      const THEMES = {
-        home: 'theme-home',
-        publish: 'theme-publish',
-        pubFormats: 'theme-publish',
-        pubUpload: 'theme-publish',
-        pubCrop: 'theme-publish',
-        pubDone: 'theme-publish',
-        kind: 'theme-print',
-        formats: 'theme-print',
-        upload: 'theme-print',
-        crop: 'theme-print',
-        loading: 'theme-print',
-        done: 'theme-print'
-      };
-
       const sectionsEl = document.getElementById('sections');
       const canvas = document.getElementById('fmtCanvas');
       const detailsModal = document.getElementById('detailsModal');
@@ -879,8 +884,6 @@
       function showScreen(target) {
         Object.values(screens).forEach((s) => s.classList.add('hidden'));
         target.classList.remove('hidden');
-        const key = Object.keys(screens).find((k) => screens[k] === target) || 'home';
-        document.body.className = THEMES[key] || 'theme-home';
         if (target === screens.crop) {
           requestAnimationFrame(() => {
             syncCanvasDimensions();
@@ -913,10 +916,9 @@
       function getOrientedDimensions() {
         const longSide = Math.max(prepConfig.wMm, prepConfig.hMm);
         const shortSide = Math.min(prepConfig.wMm, prepConfig.hMm);
-        if (prepConfig.orientation === 'portrait') {
-          return { wMm: shortSide, hMm: longSide };
-        }
-        return { wMm: longSide, hMm: shortSide };
+        return prepConfig.orientation === 'portrait'
+          ? { wMm: shortSide, hMm: longSide }
+          : { wMm: longSide, hMm: shortSide };
       }
 
       function syncOrientationToggle() {
@@ -932,20 +934,10 @@
         const stage = canvas.parentElement;
         const availW = stage && stage.clientWidth > 40 ? stage.clientWidth - 8 : 560;
         const availH = stage && stage.clientHeight > 40 ? stage.clientHeight - 8 : 340;
-        const maxSide = Math.max(120, Math.min(availW, availH, 440));
-        let boxW = availW;
-        let boxH = availH;
-        if (boxW / boxH > ratio) {
-          boxW = Math.max(80, Math.round(boxH * ratio));
-        } else {
-          boxH = Math.max(80, Math.round(boxW / ratio));
-        }
-        canvas.width = Math.min(boxW, Math.round(maxSide * (ratio >= 1 ? 1.4 : ratio)));
-        canvas.height = Math.max(80, Math.round(canvas.width / ratio));
-        if (canvas.height > boxH) {
-          canvas.height = boxH;
-          canvas.width = Math.max(80, Math.round(boxH * ratio));
-        }
+        let boxW = availW, boxH = availH;
+        if (boxW / boxH > ratio) boxW = Math.max(80, Math.round(boxH * ratio));
+        else boxH = Math.max(80, Math.round(boxW / ratio));
+        canvas.width = boxW; canvas.height = boxH;
       }
 
       function setPrintKind(kind) {
@@ -953,16 +945,11 @@
         const isWide = kind === 'wide';
         prepConfig.colorMode = isWide ? 'RGB' : 'CMYK';
         prepConfig.profile = isWide ? 'Широкоформатный RGB' : 'FOGRA39';
-        document.getElementById('formatsTitle').textContent = isWide
-          ? 'Форматы — широкоформатная печать:'
-          : 'Форматы — цифровая печать:';
-        document.getElementById('printSubtitle').textContent = pickPhrase(
-          PRINT_PHRASES[kind],
-          `fm_print_phrase_${kind}`
-        );
+        document.getElementById('formatsTitle').textContent = isWide ? 'Форматы — широкоформатная печать:' : 'Форматы — цифровая печать:';
+        document.getElementById('printSubtitle').textContent = pickPhrase(PRINT_PHRASES[kind], `fm_print_phrase_${kind}`);
         document.getElementById('customNote').textContent = isWide
-          ? 'Укажите ширину и высоту. Выбран широкоформатный режим: будет заложен RGB и профиль для широкоформатной печати (даже если размер меньше SRA3).'
-          : 'Укажите ширину и высоту. Выбрана цифровая печать: будет заложен CMYK и профиль FOGRA39 (в пределах SRA3 320 × 450 мм).';
+          ? 'Укажите ширину и высоту. Широкоформатный режим: RGB.'
+          : 'Укажите ширину и высоту. Цифровая печать: CMYK FOGRA39.';
       }
 
       function applyFormatToConfig(id, customWmm, customHmm) {
@@ -970,11 +957,9 @@
         const wMm = id === 'custom' ? customWmm : spec.wMm;
         const hMm = id === 'custom' ? customHmm : spec.hMm;
         const isWide = prepConfig.printKind === 'wide';
-
         prepConfig.id = id;
-        prepConfig.label = id === 'custom' ? `Свой (${Math.round(wMm)}×${Math.round(hMm)} мм)` : spec.label;
-        prepConfig.wMm = wMm;
-        prepConfig.hMm = hMm;
+        prepConfig.label = id === 'custom' ? `Свой (${Math.round(wMm)}x${Math.round(hMm)} мм)` : spec.label;
+        prepConfig.wMm = wMm; prepConfig.hMm = hMm;
         prepConfig.orientation = wMm >= hMm ? 'landscape' : 'portrait';
         prepConfig.colorMode = isWide ? 'RGB' : 'CMYK';
         prepConfig.profile = isWide ? 'Широкоформатный RGB' : 'FOGRA39';
@@ -987,72 +972,42 @@
         document.getElementById('uploadTitle').textContent = `${prepConfig.label} — ${isWide ? 'широкоформатная' : 'цифровая'}`;
         document.getElementById('cropTitle').textContent = `Как разместить под ${prepConfig.label}?`;
         document.getElementById('loadingText').textContent = `Готовим файл ${prepConfig.label}…`;
-
         const noteEl = document.getElementById('colorNote');
         const swatchEl = document.getElementById('swatchDemo');
         const modalTitle = document.getElementById('modalTitle');
         const modalLead = document.getElementById('modalLead');
         const modalSpecs = document.getElementById('modalSpecs');
-
         if (isWide) {
-          noteEl.textContent =
-            'Бумага — не экран телефона! Готовим файл к печати, но цвета могут слегка измениться:';
-          swatchEl.innerHTML =
-            '<div class="swatch swatch-rgb">RGB</div>' +
-            '<div class="swatch-arrow" aria-hidden="true">-&gt;</div>' +
-            '<div class="swatch swatch-wide">WIDE RGB</div>';
+          noteEl.textContent = 'Бумага — не экран телефона! Цвета могут слегка измениться:';
+          swatchEl.innerHTML = '<div class="swatch swatch-rgb">RGB</div><div class="swatch-arrow">-&gt;</div><div class="swatch swatch-wide">WIDE RGB</div>';
           modalTitle.textContent = 'Регламент: широкоформатная печать';
-          modalLead.textContent =
-            `Целевой формат ${Math.round(wMm)} × ${Math.round(hMm)} мм. Принудительная цветоделённая конвертация в CMYK не применяется.`;
-          modalSpecs.innerHTML =
-            '<li>Цветовое пространство: RGB (сохранение широкого охвата для струйных/сольвентных/УФ-плоттеров).</li>' +
-            '<li>Профиль FOGRA39 не внедряется, чтобы избежать нецелевого клиппинга хроматических каналов.</li>' +
-            '<li>Геометрия PDF MediaBox задаётся в пунктах (1 мм = 2.8346 pt) по выбранной ориентации.</li>' +
-            '<li>Вылеты за обрез (bleed) в базовом профиле не добавляются.</li>';
+          modalLead.textContent = `Формат ${Math.round(wMm)} x ${Math.round(hMm)} мм. Без принудительного CMYK.`;
+          modalSpecs.innerHTML = '<li>Профиль: RGB.</li><li>MediaBox в pt по ориентации.</li>';
         } else {
-          noteEl.textContent =
-            'Бумага — не экран телефона! Готовим файл к печати, но цвета поменяются примерно так:';
-          swatchEl.innerHTML =
-            '<div class="swatch swatch-rgb">RGB</div>' +
-            '<div class="swatch-arrow" aria-hidden="true">-&gt;</div>' +
-            '<div class="swatch swatch-cmyk">CMYK</div>';
+          noteEl.textContent = 'Бумага — не экран телефона! Цвета поменяются примерно так:';
+          swatchEl.innerHTML = '<div class="swatch swatch-rgb">RGB</div><div class="swatch-arrow">-&gt;</div><div class="swatch swatch-cmyk">CMYK</div>';
           modalTitle.textContent = 'Регламент: цифровая печать';
-          modalLead.textContent =
-            `Целевой формат ${Math.round(wMm)} × ${Math.round(hMm)} мм (в пределах SRA3 320 × 450 мм). Расчёт ориентирован на офсетный/цифровой стандарт FOGRA39.`;
-          modalSpecs.innerHTML =
-            '<li>Цветовая модель: CMYK (перевод из аддитивного RGB в субтрактивный синтез C/M/Y/K).</li>' +
-            '<li>Целевой профиль: FOGRA39 (ISO Coated v2) — компрессия насыщенных RGB-зон (красный, синий, неон) в допустимый охват бумаги.</li>' +
-            '<li>Контроль суммарного краскопереноса (TAC) на уровне типографских норм для предотвращения отмарывания.</li>' +
-            '<li>Формирование MediaBox в PDF по пересчёту мм -> pt (2.83464567) с учётом ориентации.</li>';
+          modalLead.textContent = `Формат ${Math.round(wMm)} x ${Math.round(hMm)} мм. Стандарт FOGRA39.`;
+          modalSpecs.innerHTML = '<li>Модель: CMYK FOGRA39.</li><li>MediaBox в pt по ориентации.</li>';
         }
-
         syncCanvasDimensions();
       }
 
       function drawImageOnCanvas(targetCanvas, img, mode) {
         const c = targetCanvas.getContext('2d');
-        const w = targetCanvas.width;
-        const h = targetCanvas.height;
+        const w = targetCanvas.width, h = targetCanvas.height;
         c.clearRect(0, 0, w, h);
         c.fillStyle = '#ffffff';
         c.fillRect(0, 0, w, h);
         if (!img) return;
-
-        const iw = img.naturalWidth || img.width;
-        const ih = img.naturalHeight || img.height;
-
-        if (mode === 'stretch') {
-          c.drawImage(img, 0, 0, w, h);
-        } else if (mode === 'fit') {
+        const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+        if (mode === 'stretch') c.drawImage(img, 0, 0, w, h);
+        else if (mode === 'fit') {
           const scale = Math.min(w / iw, h / ih);
-          const dw = iw * scale;
-          const dh = ih * scale;
-          c.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
-        } else if (mode === 'crop') {
+          c.drawImage(img, (w - iw * scale) / 2, (h - ih * scale) / 2, iw * scale, ih * scale);
+        } else {
           const scale = Math.max(w / iw, h / ih);
-          const dw = iw * scale;
-          const dh = ih * scale;
-          c.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+          c.drawImage(img, (w - iw * scale) / 2, (h - ih * scale) / 2, iw * scale, ih * scale);
         }
       }
 
@@ -1065,27 +1020,20 @@
           tab.className = 'file-tab' + (idx === prepConfig.activeIndex ? ' active' : '');
           tab.textContent = `${idx + 1}. ${item.name}`;
           tab.addEventListener('click', () => {
-            prepConfig.activeIndex = idx;
-            renderFileTabs();
+            prepConfig.activeIndex = idx; renderFileTabs();
             drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode);
           });
           fileTabsEl.appendChild(tab);
         });
       }
 
-      function getActiveImage() {
-        return prepConfig.images[prepConfig.activeIndex]?.img || null;
-      }
+      function getActiveImage() { return prepConfig.images[prepConfig.activeIndex]?.img || null; }
 
       function triggerBlobDownload(blob, filename) {
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
-        link.href = url;
-        link.download = filename;
-        link.rel = 'noopener';
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
+        link.href = url; link.download = filename;
+        document.body.appendChild(link); link.click(); link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
       }
 
@@ -1094,217 +1042,97 @@
         const ratio = wMm / hMm;
         const base = prepConfig.printKind === 'wide' ? 1800 : 1240;
         const out = document.createElement('canvas');
-        if (ratio >= 1) {
-          out.width = base;
-          out.height = Math.max(200, Math.round(base / ratio));
-        } else {
-          out.height = base;
-          out.width = Math.max(200, Math.round(base * ratio));
-        }
+        if (ratio >= 1) { out.width = base; out.height = Math.max(200, Math.round(base / ratio)); }
+        else { out.height = base; out.width = Math.max(200, Math.round(base * ratio)); }
         drawImageOnCanvas(out, getActiveImage(), prepConfig.cropMode);
         return out;
       }
 
       function canvasToJpegBytes(targetCanvas, quality = 0.92) {
-        const dataUrl = targetCanvas.toDataURL('image/jpeg', quality);
-        const base64 = dataUrl.split(',')[1] || '';
+        const base64 = targetCanvas.toDataURL('image/jpeg', quality).split(',')[1] || '';
         const binary = atob(base64);
         const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) {
-          bytes[i] = binary.charCodeAt(i);
-        }
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
         return bytes;
       }
 
       function buildPdfBlob(targetCanvas, dimsMm) {
-        const wMm = dimsMm ? dimsMm.wMm : getOrientedDimensions().wMm;
-        const hMm = dimsMm ? dimsMm.hMm : getOrientedDimensions().hMm;
+        const { wMm, hMm } = dimsMm || getOrientedDimensions();
         const jpgBytes = canvasToJpegBytes(targetCanvas, 0.92);
-        const w = targetCanvas.width;
-        const h = targetCanvas.height;
         const mmToPt = 2.83464567;
-        const pageW = (wMm * mmToPt).toFixed(2);
-        const pageH = (hMm * mmToPt).toFixed(2);
-
+        const pageW = (wMm * mmToPt).toFixed(2), pageH = (hMm * mmToPt).toFixed(2);
         const enc = new TextEncoder();
-        const parts = [];
-        const offsets = [0];
+        const parts = [], offsets = [0];
         let totalLen = 0;
-
-        function pushStr(str) {
-          const buf = enc.encode(str);
-          parts.push(buf);
-          totalLen += buf.length;
-        }
-        function pushBytes(buf) {
-          parts.push(buf);
-          totalLen += buf.length;
-        }
-        function markObj(id) {
-          offsets[id] = totalLen;
-        }
-
+        const pushStr = (s) => { const b = enc.encode(s); parts.push(b); totalLen += b.length; };
+        const pushBytes = (b) => { parts.push(b); totalLen += b.length; };
+        const markObj = (id) => { offsets[id] = totalLen; };
         pushStr('%PDF-1.4\n');
-        markObj(1);
-        pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-        markObj(2);
-        pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
-        markObj(3);
-        pushStr(
-          `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] ` +
-          `/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
-        );
-        markObj(4);
-        pushStr(
-          `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} ` +
-          `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgBytes.length} >>\nstream\n`
-        );
-        pushBytes(jpgBytes);
-        pushStr('\nendstream\nendobj\n');
-
+        markObj(1); pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+        markObj(2); pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+        markObj(3); pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+        markObj(4); pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${targetCanvas.width} /Height ${targetCanvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgBytes.length} >>\nstream\n`);
+        pushBytes(jpgBytes); pushStr('\nendstream\nendobj\n');
         const contentStream = `q ${pageW} 0 0 ${pageH} 0 0 cm /Im0 Do Q\n`;
-        markObj(5);
-        pushStr(
-          `5 0 obj\n<< /Length ${enc.encode(contentStream).length} >>\nstream\n` +
-          contentStream +
-          'endstream\nendobj\n'
-        );
-
+        markObj(5); pushStr(`5 0 obj\n<< /Length ${enc.encode(contentStream).length} >>\nstream\n${contentStream}endstream\nendobj\n`);
         const xrefStart = totalLen;
         pushStr('xref\n0 6\n0000000000 65535 f \n');
-        for (let i = 1; i <= 5; i++) {
-          pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
-        }
+        for (let i = 1; i <= 5; i++) pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
         pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
         return new Blob(parts, { type: 'application/pdf' });
       }
 
       function syncSelection() {
-        document.querySelectorAll('.fmt-btn').forEach((el) => {
-          el.classList.toggle('selected', el.dataset.id === selectedId);
-        });
+        document.querySelectorAll('.fmt-btn').forEach((el) => el.classList.toggle('selected', el.dataset.id === selectedId));
       }
 
       function buildSections() {
         sectionsEl.innerHTML = '';
         const blocks = BLOCKS_BY_KIND[prepConfig.printKind] || BLOCKS_BY_KIND.digital;
-
         blocks.forEach((blockCfg) => {
-          const block = document.createElement('div');
-          block.className = 'block';
-
-          const head = document.createElement('button');
-          head.type = 'button';
-          head.className = 'block-head';
+          const block = document.createElement('div'); block.className = 'block';
+          const head = document.createElement('button'); head.type = 'button'; head.className = 'block-head';
           head.innerHTML = `<span>${blockCfg.label}</span><span class="arrow">v</span>`;
           head.addEventListener('click', () => {
             const isOpen = block.classList.toggle('open');
             head.querySelector('.arrow').textContent = isOpen ? '^' : 'v';
           });
-
-          const body = document.createElement('div');
-          body.className = 'block-body';
-
+          const body = document.createElement('div'); body.className = 'block-body';
           blockCfg.items.forEach((id) => {
             const item = FORMAT_SPECS[id] || FORMAT_SPECS.A4;
-            const card = document.createElement('div');
-            card.className = 'card';
-
-            const top = document.createElement('div');
-            top.className = 'card-top';
-
-            const fmtBtn = document.createElement('button');
-            fmtBtn.type = 'button';
-            fmtBtn.className = 'fmt-btn';
-            fmtBtn.dataset.id = item.id;
-            fmtBtn.textContent = item.label;
+            const card = document.createElement('div'); card.className = 'card';
+            const top = document.createElement('div'); top.className = 'card-top';
+            const fmtBtn = document.createElement('button'); fmtBtn.type = 'button'; fmtBtn.className = 'fmt-btn';
+            fmtBtn.dataset.id = item.id; fmtBtn.textContent = item.label;
             fmtBtn.addEventListener('click', () => {
-              selectedId = item.id;
-              syncSelection();
-              applyFormatToConfig(item.id);
-              updateUploadScreen();
-              showScreen(screens.upload);
+              selectedId = item.id; syncSelection(); applyFormatToConfig(item.id); updateUploadScreen(); showScreen(screens.upload);
             });
-
-            const infoBtn = document.createElement('button');
-            infoBtn.type = 'button';
-            infoBtn.className = 'info-btn';
-            infoBtn.textContent = 'i';
-            infoBtn.setAttribute('aria-label', `Информация о ${item.label}`);
-            infoBtn.addEventListener('click', (e) => {
-              e.stopPropagation();
-              const alreadyOpen = card.classList.contains('open');
-              document.querySelectorAll('.card.open').forEach((c) => c.classList.remove('open'));
-              if (!alreadyOpen) card.classList.add('open');
-            });
-
-            const tip = document.createElement('div');
-            tip.className = 'tip';
-            tip.textContent = item.tip;
-
-            top.appendChild(fmtBtn);
-            top.appendChild(infoBtn);
-            card.appendChild(top);
-            card.appendChild(tip);
-            body.appendChild(card);
+            const infoBtn = document.createElement('button'); infoBtn.type = 'button'; infoBtn.className = 'info-btn'; infoBtn.textContent = 'i';
+            infoBtn.addEventListener('click', (e) => { e.stopPropagation(); card.classList.toggle('open'); });
+            const tip = document.createElement('div'); tip.className = 'tip'; tip.textContent = item.tip;
+            top.appendChild(fmtBtn); top.appendChild(infoBtn); card.appendChild(top); card.appendChild(tip); body.appendChild(card);
           });
-
-          block.appendChild(head);
-          block.appendChild(body);
-          sectionsEl.appendChild(block);
+          block.appendChild(head); block.appendChild(body); sectionsEl.appendChild(block);
         });
 
         const customItem = FORMAT_SPECS.custom;
-        const customCard = document.createElement('div');
-        customCard.className = 'card';
-
-        const top = document.createElement('div');
-        top.className = 'card-top';
-
-        const fmtBtn = document.createElement('button');
-        fmtBtn.type = 'button';
-        fmtBtn.className = 'fmt-btn';
-        fmtBtn.dataset.id = customItem.id;
-        fmtBtn.textContent = customItem.label;
-        fmtBtn.addEventListener('click', () => {
-          selectedId = customItem.id;
-          syncSelection();
-          customModal.classList.remove('hidden');
-        });
-
-        const infoBtn = document.createElement('button');
-        infoBtn.type = 'button';
-        infoBtn.className = 'info-btn';
-        infoBtn.textContent = 'i';
-        infoBtn.setAttribute('aria-label', `Информация о ${customItem.label}`);
-        infoBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const alreadyOpen = customCard.classList.contains('open');
-          document.querySelectorAll('.card.open').forEach((c) => c.classList.remove('open'));
-          if (!alreadyOpen) customCard.classList.add('open');
-        });
-
-        const tip = document.createElement('div');
-        tip.className = 'tip';
-        tip.textContent = customItem.tip;
-
-        top.appendChild(fmtBtn);
-        top.appendChild(infoBtn);
-        customCard.appendChild(top);
-        customCard.appendChild(tip);
+        const customCard = document.createElement('div'); customCard.className = 'card';
+        const top = document.createElement('div'); top.className = 'card-top';
+        const fmtBtn = document.createElement('button'); fmtBtn.type = 'button'; fmtBtn.className = 'fmt-btn';
+        fmtBtn.dataset.id = customItem.id; fmtBtn.textContent = customItem.label;
+        fmtBtn.addEventListener('click', () => { selectedId = customItem.id; syncSelection(); customModal.classList.remove('hidden'); });
+        const infoBtn = document.createElement('button'); infoBtn.type = 'button'; infoBtn.className = 'info-btn'; infoBtn.textContent = 'i';
+        infoBtn.addEventListener('click', (e) => { e.stopPropagation(); customCard.classList.toggle('open'); });
+        const tip = document.createElement('div'); tip.className = 'tip'; tip.textContent = customItem.tip;
+        top.appendChild(fmtBtn); top.appendChild(infoBtn); customCard.appendChild(top); customCard.appendChild(tip);
         sectionsEl.appendChild(customCard);
-
         syncSelection();
       }
 
       document.querySelectorAll('[data-kind-info]').forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          const kind = btn.dataset.kindInfo;
-          const card = document.querySelector(`[data-kind-card="${kind}"]`);
-          const alreadyOpen = card.classList.contains('open');
-          document.querySelectorAll('[data-kind-card]').forEach((c) => c.classList.remove('open'));
-          if (!alreadyOpen) card.classList.add('open');
+          document.querySelector(`[data-kind-card="${btn.dataset.kindInfo}"]`).classList.toggle('open');
         });
       });
 
@@ -1312,22 +1140,9 @@
         document.getElementById('kindSubtitle').textContent = pickPhrase(KIND_PHRASES, 'fm_kind_phrase');
         showScreen(screens.kind);
       });
-
-      document.getElementById('btnKindWide').addEventListener('click', () => {
-        setPrintKind('wide');
-        buildSections();
-        showScreen(screens.formats);
-      });
-
-      document.getElementById('btnKindDigital').addEventListener('click', () => {
-        setPrintKind('digital');
-        buildSections();
-        showScreen(screens.formats);
-      });
-
-      document.getElementById('btnPublish').addEventListener('click', () => {
-        showScreen(screens.publish);
-      });
+      document.getElementById('btnKindWide').addEventListener('click', () => { setPrintKind('wide'); buildSections(); showScreen(screens.formats); });
+      document.getElementById('btnKindDigital').addEventListener('click', () => { setPrintKind('digital'); buildSections(); showScreen(screens.formats); });
+      document.getElementById('btnPublish').addEventListener('click', () => showScreen(screens.publish));
 
       document.getElementById('btnBackFromPublish').addEventListener('click', () => showScreen(screens.home));
       document.getElementById('btnBackHome').addEventListener('click', () => showScreen(screens.home));
@@ -1337,66 +1152,33 @@
 
       document.getElementById('btnOpenDetails').addEventListener('click', () => detailsModal.classList.remove('hidden'));
       document.getElementById('btnCloseDetails').addEventListener('click', () => detailsModal.classList.add('hidden'));
-      detailsModal.addEventListener('click', (e) => { if (e.target === detailsModal) detailsModal.classList.add('hidden'); });
-
       document.getElementById('btnCloseLimit').addEventListener('click', () => limitModal.classList.add('hidden'));
-      limitModal.addEventListener('click', (e) => { if (e.target === limitModal) limitModal.classList.add('hidden'); });
-
       document.getElementById('btnCancelCustom').addEventListener('click', () => customModal.classList.add('hidden'));
-      customModal.addEventListener('click', (e) => { if (e.target === customModal) customModal.classList.add('hidden'); });
 
       document.getElementById('btnApplyCustom').addEventListener('click', () => {
         const rawW = Number(document.getElementById('customW').value);
         const rawH = Number(document.getElementById('customH').value);
         const unit = document.getElementById('customUnit').value;
         if (!rawW || !rawH || rawW <= 0 || rawH <= 0) return;
-
-        let wMm = rawW;
-        let hMm = rawH;
-        if (unit === 'cm') {
-          wMm = rawW * 10;
-          hMm = rawH * 10;
-        } else if (unit === 'px') {
-          wMm = (rawW * 25.4) / 300;
-          hMm = (rawH * 25.4) / 300;
-        }
-
+        let wMm = rawW, hMm = rawH;
+        if (unit === 'cm') { wMm = rawW * 10; hMm = rawH * 10; }
+        else if (unit === 'px') { wMm = (rawW * 25.4) / 300; hMm = (rawH * 25.4) / 300; }
         applyFormatToConfig('custom', wMm, hMm);
-        customModal.classList.add('hidden');
-        updateUploadScreen();
-        showScreen(screens.upload);
+        customModal.classList.add('hidden'); updateUploadScreen(); showScreen(screens.upload);
       });
 
       document.getElementById('photoInput').addEventListener('change', (e) => {
         const rawFiles = Array.from(e.target.files || []);
         e.target.value = '';
         if (!rawFiles.length) return;
-
-        let files = rawFiles;
-        let overLimit = false;
-        if (rawFiles.length > FREE_MAX_FILES) {
-          files = rawFiles.slice(0, FREE_MAX_FILES);
-          overLimit = true;
-        }
-
-        Promise.all(
-          files.map(
-            (file) =>
-              new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = () => {
-                  const img = new Image();
-                  img.onload = () => resolve({ name: file.name, img });
-                  img.src = reader.result;
-                };
-                reader.readAsDataURL(file);
-              })
-          )
-        ).then((loaded) => {
-          prepConfig.images = loaded;
-          prepConfig.activeIndex = 0;
-          renderFileTabs();
-          showScreen(screens.crop);
+        const overLimit = rawFiles.length > FREE_MAX_FILES;
+        const files = overLimit ? rawFiles.slice(0, FREE_MAX_FILES) : rawFiles;
+        Promise.all(files.map((file) => new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => { const img = new Image(); img.onload = () => resolve({ name: file.name, img }); img.src = reader.result; };
+          reader.readAsDataURL(file);
+        }))).then((loaded) => {
+          prepConfig.images = loaded; prepConfig.activeIndex = 0; renderFileTabs(); showScreen(screens.crop);
           if (overLimit) limitModal.classList.remove('hidden');
         });
       });
@@ -1404,54 +1186,31 @@
       document.querySelectorAll('.crop-btn:not(.pub-crop-btn)').forEach((btn) => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.crop-btn:not(.pub-crop-btn)').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          prepConfig.cropMode = btn.dataset.crop;
+          btn.classList.add('active'); prepConfig.cropMode = btn.dataset.crop;
           drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode);
         });
       });
 
       orientToggle.addEventListener('click', () => {
         prepConfig.orientation = prepConfig.orientation === 'portrait' ? 'landscape' : 'portrait';
-        syncOrientationToggle();
-        syncCanvasDimensions();
-        drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode);
+        syncOrientationToggle(); syncCanvasDimensions(); drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode);
       });
 
       window.addEventListener('resize', () => {
-        if (!screens.crop.classList.contains('hidden')) {
-          syncCanvasDimensions();
-          drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode);
-        }
-        if (!screens.pubCrop.classList.contains('hidden')) {
-          syncPubCanvasDimensions();
-          drawPubPreview();
-        }
+        if (!screens.crop.classList.contains('hidden')) { syncCanvasDimensions(); drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode); }
+        if (!screens.pubCrop.classList.contains('hidden')) { syncPubCanvasDimensions(); drawPubPreview(); }
       });
 
       document.getElementById('btnProcess').addEventListener('click', () => {
-        downloadStatus.textContent = '';
-        showScreen(screens.loading);
+        downloadStatus.textContent = ''; showScreen(screens.loading);
         setTimeout(() => showScreen(screens.done), 1400);
       });
 
       document.getElementById('btnDownloadJpg').addEventListener('click', () => {
         const out = renderExportCanvas();
         const filename = `${prepConfig.id}_${prepConfig.orientation}_${prepConfig.cropMode}.jpg`;
-
-        if (out.toBlob) {
-          out.toBlob(
-            (blob) => {
-              if (blob) triggerBlobDownload(blob, filename);
-              else triggerBlobDownload(new Blob([canvasToJpegBytes(out, 0.92)], { type: 'image/jpeg' }), filename);
-              downloadStatus.textContent = `JPEG скачан (${filename}, ${prepConfig.profile}).`;
-            },
-            'image/jpeg',
-            0.92
-          );
-        } else {
-          triggerBlobDownload(new Blob([canvasToJpegBytes(out, 0.92)], { type: 'image/jpeg' }), filename);
-          downloadStatus.textContent = `JPEG скачан (${filename}, ${prepConfig.profile}).`;
-        }
+        triggerBlobDownload(new Blob([canvasToJpegBytes(out, 0.92)], { type: 'image/jpeg' }), filename);
+        downloadStatus.textContent = `JPEG скачан (${filename}, ${prepConfig.profile}).`;
       });
 
       document.getElementById('btnDownloadPdf').addEventListener('click', () => {
@@ -1461,244 +1220,71 @@
         downloadStatus.textContent = `PDF скачан (${filename}, ${prepConfig.profile}).`;
       });
 
-      document.getElementById('btnStartOver').addEventListener('click', () => {
-        prepConfig.images = [];
-        prepConfig.activeIndex = 0;
-        showScreen(screens.upload);
-      });
+      document.getElementById('btnStartOver').addEventListener('click', () => { prepConfig.images = []; prepConfig.activeIndex = 0; showScreen(screens.upload); });
 
-      /* === Ветка «Выложить» === */
       const PUB_CATEGORIES = {
-        music: {
-          title: 'Музыка',
-          items: [
-            {
-              id: 'cover',
-              label: 'Обложка релиза',
-              tip: 'Квадрат 1:1 под стриминги. В бесплатной версии — 1 файл за раз.',
-              maxFiles: 1,
-              limitMessage: 'Ахтунг! Для обложки релиза доступен только 1 файл за раз!',
-              noticeHead: 'Ахтунг! Важные свЕдения, а не сведЕния',
-              noticeFree: 'В бесплатной версии есть возможность только подготовить корректный размер для обложки и выгрузить в нужном расширении; в Pro — больше возможностей.',
-              noticeAvgHead: 'Усреднённые требования для популярных площадок',
-              noticeSpecs: [
-                'Пропорции: 1:1 (квадрат), ориентир от 3000×3000 px без апскейла из мелкого исходника.',
-                'Spotify (справка): 1:1, 640–10000 px по стороне, sRGB, 24-bit; TIFF / PNG / JPG.',
-                'Apple Music (справка): 1:1, RGB, мастер от 3000×3000 px; JPG / PNG.',
-                'Яндекс Музыка: финальные допуски и запреты уточняются у дистрибьютора и в кабинете площадки.'
-              ],
-              primaryExt: 'png',
-              presets: [],
-              defaultPreset: { id: 'cover', label: 'Обложка 1:1', w: 3000, h: 3000, mode: 'single' }
-            }
-          ]
-        },
-        marketplaces: {
-          title: 'Маркетплейсы',
-          items: [
-            {
-              id: 'card',
-              label: 'Карточка товара',
-              tip: 'Усреднённый вертикальный формат 3:4 под карточку в ленте и галерею.',
-              maxFiles: 3,
-              limitMessage: 'Ахтунг! Для бесплатной версии не больше 3х файлов за раз!',
-              noticeHead: 'Правила витрины',
-              noticeFree: 'В бесплатной версии — подгон под усреднённый размер карточки 3:4 и выгрузка.',
-              noticeAvgHead: 'Усреднённые требования для популярных площадок',
-              noticeSpecs: [
-                'Базовая пропорция 3:4 для главного кадра и слайдов.',
-                'Детальные пресеты WB / Ozon / Яндекс Маркета и проверка запретов — в Pro.'
-              ],
-              primaryExt: 'png',
-              presets: [],
-              defaultPreset: { id: 'card', label: 'Карточка 3:4', w: 1200, h: 1600, mode: 'single' }
-            }
-          ]
-        },
-        social: {
-          title: 'Соцсети',
-          items: [
-            {
-              id: 'feed',
-              label: 'Лента и карусель',
-              tip: 'Базовые форматы ленты, баннера и нарезки карусели без шва.',
-              maxFiles: 3,
-              limitMessage: 'Ахтунг! Для бесплатной версии не больше 3х файлов за раз!',
-              noticeHead: 'Памятка по кропу',
-              noticeFree: 'В бесплатной версии — усреднённые форматы, анти-«мыло» сжатие и нарезка на 3 части.',
-              noticeAvgHead: 'Усреднённые требования для популярных площадок',
-              noticeSpecs: [
-                'Карусель режет один кадр на 3 равных фрагмента без шва.',
-                'Отдельные плашки по сетям и маски безопасных зон — в Pro.'
-              ],
-              primaryExt: 'png',
-              presets: [
-                { id: 'feed', label: 'Лента 4:5', w: 1080, h: 1350, mode: 'single' },
-                { id: 'banner', label: 'Баннер 16:9', w: 1920, h: 1080, mode: 'single' },
-                { id: 'carousel3', label: 'Карусель ×3', w: 3240, h: 1350, mode: 'carousel3' }
-              ],
-              defaultPreset: { id: 'feed', label: 'Лента 4:5', w: 1080, h: 1350, mode: 'single' }
-            }
-          ]
-        },
-        extras: {
-          title: 'Ещё штучки',
-          items: [
-            {
-              id: 'og',
-              label: 'Превью ссылки (OG)',
-              tip: '1200×630 px для отображения ссылки в мессенджерах.',
-              maxFiles: 3,
-              limitMessage: 'Ахтунг! Для бесплатной версии не больше 3х файлов за раз!',
-              noticeHead: 'Технические пометки',
-              noticeFree: 'В бесплатной версии — базовый ресайз 1200×630 и выгрузка.',
-              noticeAvgHead: 'Усреднённые требования для популярных площадок',
-              noticeSpecs: [
-                'Рекомендуемый кадр 1200×630 px с контролем веса.',
-                'Дополнительные пресеты — в Pro.'
-              ],
-              primaryExt: 'png',
-              presets: [],
-              defaultPreset: { id: 'og', label: 'OG 1200×630', w: 1200, h: 630, mode: 'single' }
-            }
-          ]
-        }
+        music: { title: 'Музыка', items: [{ id: 'cover', label: 'Обложка релиза', tip: 'Квадрат 1:1 под стриминги. 1 файл за раз.', maxFiles: 1, limitMessage: 'Ахтунг! Для обложки релиза доступен только 1 файл за раз!', noticeHead: 'Ахтунг! Важные свЕдения, а не сведЕния', noticeFree: 'В бесплатной версии — размер 1:1 и выгрузка; в Pro — больше.', noticeAvgHead: 'Усреднённые требования', noticeSpecs: ['1:1, ориентир от 3000x3000 px.', 'Spotify / Apple Music / Яндекс Музыка — сверяйте у дистрибьютора.'], primaryExt: 'png', presets: [], defaultPreset: { id: 'cover', label: 'Обложка 1:1', w: 3000, h: 3000, mode: 'single' } }] },
+        marketplaces: { title: 'Маркетплейсы', items: [{ id: 'card', label: 'Карточка товара', tip: '3:4 под карточку.', maxFiles: 3, limitMessage: 'Ахтунг! Не больше 3х файлов за раз!', noticeHead: 'Правила витрины', noticeFree: 'Подгон под 3:4 и выгрузка.', noticeAvgHead: 'Усреднённые требования', noticeSpecs: ['Базовая пропорция 3:4.'], primaryExt: 'png', presets: [], defaultPreset: { id: 'card', label: 'Карточка 3:4', w: 1200, h: 1600, mode: 'single' } }] },
+        social: { title: 'Соцсети', items: [{ id: 'feed', label: 'Лента и карусель', tip: '4:5, 16:9 и нарезка карусели x3.', maxFiles: 3, limitMessage: 'Ахтунг! Не больше 3х файлов за раз!', noticeHead: 'Памятка по кропу', noticeFree: 'Форматы ленты и карусели без шва.', noticeAvgHead: 'Усреднённые требования', noticeSpecs: ['Карусель режет кадр на 3 равных фрагмента.'], primaryExt: 'png', presets: [{ id: 'feed', label: 'Лента 4:5', w: 1080, h: 1350, mode: 'single' }, { id: 'banner', label: 'Баннер 16:9', w: 1920, h: 1080, mode: 'single' }, { id: 'carousel3', label: 'Карусель x3', w: 3240, h: 1350, mode: 'carousel3' }], defaultPreset: { id: 'feed', label: 'Лента 4:5', w: 1080, h: 1350, mode: 'single' } }] },
+        extras: { title: 'Ещё штучки', items: [{ id: 'og', label: 'Превью ссылки (OG)', tip: '1200x630 px.', maxFiles: 3, limitMessage: 'Ахтунг! Не больше 3х файлов за раз!', noticeHead: 'Технические пометки', noticeFree: 'Ресайз 1200x630.', noticeAvgHead: 'Усреднённые требования', noticeSpecs: ['1200x630 px.'], primaryExt: 'png', presets: [], defaultPreset: { id: 'og', label: 'OG 1200x630', w: 1200, h: 630, mode: 'single' } }] }
       };
 
-      const pubConfig = {
-        category: 'music',
-        item: PUB_CATEGORIES.music.items[0],
-        preset: PUB_CATEGORIES.music.items[0].defaultPreset,
-        cropMode: 'stretch',
-        images: [],
-        activeIndex: 0
-      };
-
-      const pubFormatsList = document.getElementById('pubFormatsList');
-      const pubCanvas = document.getElementById('pubCanvas');
-      const pubPresetWrap = document.getElementById('pubPresetWrap');
-      const pubFileTabs = document.getElementById('pubFileTabs');
-      const pubNoticeModal = document.getElementById('pubNoticeModal');
-      const pubLimitModal = document.getElementById('pubLimitModal');
-      const pubDownloadStatus = document.getElementById('pubDownloadStatus');
+      const pubConfig = { category: 'music', item: PUB_CATEGORIES.music.items[0], preset: PUB_CATEGORIES.music.items[0].defaultPreset, cropMode: 'stretch', images: [], activeIndex: 0 };
+      const pubFormatsList = document.getElementById('pubFormatsList'), pubCanvas = document.getElementById('pubCanvas'), pubPresetWrap = document.getElementById('pubPresetWrap'), pubFileTabs = document.getElementById('pubFileTabs'), pubNoticeModal = document.getElementById('pubNoticeModal'), pubLimitModal = document.getElementById('pubLimitModal'), pubDownloadStatus = document.getElementById('pubDownloadStatus');
 
       function openPubCategoryList(catKey) {
-        const cat = PUB_CATEGORIES[catKey] || PUB_CATEGORIES.music;
-        pubConfig.category = catKey;
-        document.getElementById('pubFormatsTitle').textContent = cat.title;
-        pubFormatsList.innerHTML = '';
-
+        const cat = PUB_CATEGORIES[catKey] || PUB_CATEGORIES.music; pubConfig.category = catKey;
+        document.getElementById('pubFormatsTitle').textContent = cat.title; pubFormatsList.innerHTML = '';
         cat.items.forEach((item) => {
-          const card = document.createElement('div');
-          card.className = 'card';
-
-          const top = document.createElement('div');
-          top.className = 'card-top';
-
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'fmt-btn';
-          btn.textContent = item.label;
+          const card = document.createElement('div'); card.className = 'card';
+          const top = document.createElement('div'); top.className = 'card-top';
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'fmt-btn'; btn.textContent = item.label;
           btn.addEventListener('click', () => openPubItemUpload(item));
-
-          const infoBtn = document.createElement('button');
-          infoBtn.type = 'button';
-          infoBtn.className = 'info-btn';
-          infoBtn.textContent = 'i';
-          infoBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            card.classList.toggle('open');
-          });
-
-          const tip = document.createElement('div');
-          tip.className = 'tip';
-          tip.textContent = item.tip;
-
-          top.appendChild(btn);
-          top.appendChild(infoBtn);
-          card.appendChild(top);
-          card.appendChild(tip);
-          pubFormatsList.appendChild(card);
+          const infoBtn = document.createElement('button'); infoBtn.type = 'button'; infoBtn.className = 'info-btn'; infoBtn.textContent = 'i';
+          infoBtn.addEventListener('click', (e) => { e.stopPropagation(); card.classList.toggle('open'); });
+          const tip = document.createElement('div'); tip.className = 'tip'; tip.textContent = item.tip;
+          top.appendChild(btn); top.appendChild(infoBtn); card.appendChild(top); card.appendChild(tip); pubFormatsList.appendChild(card);
         });
-
         showScreen(screens.pubFormats);
       }
 
       function renderPubPresets() {
-        const item = pubConfig.item;
-        pubPresetWrap.innerHTML = '';
-        if (!item.presets.length) {
-          pubPresetWrap.classList.add('hidden');
-          return;
-        }
+        const item = pubConfig.item; pubPresetWrap.innerHTML = '';
+        if (!item.presets.length) { pubPresetWrap.classList.add('hidden'); return; }
         pubPresetWrap.classList.remove('hidden');
         item.presets.forEach((preset) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'preset-btn' + (pubConfig.preset.id === preset.id ? ' active' : '');
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'preset-btn' + (pubConfig.preset.id === preset.id ? ' active' : '');
           btn.textContent = preset.label;
-          btn.addEventListener('click', () => {
-            pubConfig.preset = preset;
-            renderPubPresets();
-            syncPubCanvasDimensions();
-            drawPubPreview();
-          });
+          btn.addEventListener('click', () => { pubConfig.preset = preset; renderPubPresets(); syncPubCanvasDimensions(); drawPubPreview(); });
           pubPresetWrap.appendChild(btn);
         });
       }
 
       function openPubItemUpload(item) {
-        pubConfig.item = item;
-        pubConfig.preset = item.defaultPreset;
-        pubConfig.images = [];
-        pubConfig.activeIndex = 0;
-
-        document.getElementById('pubTitle').textContent = item.label;
-        document.getElementById('pubNoticeHead').textContent = item.noticeHead;
-        document.getElementById('pubLimitHint').textContent =
-          item.maxFiles === 1
-            ? 'JPG, PNG или WebP · 1 файл за раз'
-            : 'JPG, PNG или WebP · до 3 файлов за раз';
+        pubConfig.item = item; pubConfig.preset = item.defaultPreset; pubConfig.images = []; pubConfig.activeIndex = 0;
+        document.getElementById('pubTitle').textContent = item.label; document.getElementById('pubNoticeHead').textContent = item.noticeHead;
+        document.getElementById('pubLimitHint').textContent = item.maxFiles === 1 ? 'JPG, PNG или WebP · 1 файл за раз' : 'JPG, PNG или WebP · до 3 файлов за раз';
         document.getElementById('pubCropTitle').textContent = `Как разместить — ${item.label}?`;
-
-        renderPubPresets();
-        showScreen(screens.pubUpload);
+        renderPubPresets(); showScreen(screens.pubUpload);
       }
 
       function syncPubCanvasDimensions() {
-        const { w, h } = pubConfig.preset;
-        const ratio = w / h;
-        const stage = pubCanvas.parentElement;
-        const availW = stage && stage.clientWidth > 40 ? stage.clientWidth - 8 : 560;
-        const availH = stage && stage.clientHeight > 40 ? stage.clientHeight - 8 : 340;
-        let boxW = availW;
-        let boxH = availH;
-        if (boxW / boxH > ratio) {
-          boxW = Math.max(80, Math.round(boxH * ratio));
-        } else {
-          boxH = Math.max(80, Math.round(boxW / ratio));
-        }
-        pubCanvas.width = boxW;
-        pubCanvas.height = boxH;
+        const { w, h } = pubConfig.preset, ratio = w / h, stage = pubCanvas.parentElement;
+        const availW = stage && stage.clientWidth > 40 ? stage.clientWidth - 8 : 560, availH = stage && stage.clientHeight > 40 ? stage.clientHeight - 8 : 340;
+        let boxW = availW, boxH = availH;
+        if (boxW / boxH > ratio) boxW = Math.max(80, Math.round(boxH * ratio)); else boxH = Math.max(80, Math.round(boxW / ratio));
+        pubCanvas.width = boxW; pubCanvas.height = boxH;
       }
 
-      function getPubActiveImage() {
-        return pubConfig.images[pubConfig.activeIndex]?.img || null;
-      }
+      function getPubActiveImage() { return pubConfig.images[pubConfig.activeIndex]?.img || null; }
 
       function renderPubFileTabs() {
         pubFileTabs.innerHTML = '';
         if (pubConfig.images.length <= 1) return;
         pubConfig.images.forEach((item, idx) => {
-          const tab = document.createElement('button');
-          tab.type = 'button';
-          tab.className = 'file-tab' + (idx === pubConfig.activeIndex ? ' active' : '');
+          const tab = document.createElement('button'); tab.type = 'button'; tab.className = 'file-tab' + (idx === pubConfig.activeIndex ? ' active' : '');
           tab.textContent = `${idx + 1}. ${item.name}`;
-          tab.addEventListener('click', () => {
-            pubConfig.activeIndex = idx;
-            renderPubFileTabs();
-            drawPubPreview();
-          });
+          tab.addEventListener('click', () => { pubConfig.activeIndex = idx; renderPubFileTabs(); drawPubPreview(); });
           pubFileTabs.appendChild(tab);
         });
       }
@@ -1706,118 +1292,58 @@
       function drawPubPreview() {
         drawImageOnCanvas(pubCanvas, getPubActiveImage(), pubConfig.cropMode);
         if (pubConfig.preset.mode === 'carousel3') {
-          const c = pubCanvas.getContext('2d');
-          c.save();
-          c.strokeStyle = '#ff1e2d';
-          c.setLineDash([7, 5]);
-          c.lineWidth = 2;
+          const c = pubCanvas.getContext('2d'); c.save(); c.strokeStyle = '#ff1e2d'; c.setLineDash([7, 5]); c.lineWidth = 2;
           const third = pubCanvas.width / 3;
-          for (let i = 1; i < 3; i++) {
-            c.beginPath();
-            c.moveTo(third * i, 0);
-            c.lineTo(third * i, pubCanvas.height);
-            c.stroke();
-          }
+          for (let i = 1; i < 3; i++) { c.beginPath(); c.moveTo(third * i, 0); c.lineTo(third * i, pubCanvas.height); c.stroke(); }
           c.restore();
         }
       }
 
       function buildPubExportCanvas() {
-        const { w, h } = pubConfig.preset;
-        const maxSide = pubConfig.category === 'music' ? 3000 : 1600;
-        const ratio = w / h;
+        const { w, h } = pubConfig.preset, maxSide = pubConfig.category === 'music' ? 3000 : 1600, ratio = w / h;
         const out = document.createElement('canvas');
-        if (ratio >= 1) {
-          out.width = maxSide;
-          out.height = Math.max(200, Math.round(maxSide / ratio));
-        } else {
-          out.height = maxSide;
-          out.width = Math.max(200, Math.round(maxSide * ratio));
-        }
-        drawImageOnCanvas(out, getPubActiveImage(), pubConfig.cropMode);
-        return out;
+        if (ratio >= 1) { out.width = maxSide; out.height = Math.max(200, Math.round(maxSide / ratio)); }
+        else { out.height = maxSide; out.width = Math.max(200, Math.round(maxSide * ratio)); }
+        drawImageOnCanvas(out, getPubActiveImage(), pubConfig.cropMode); return out;
       }
 
-      document.querySelectorAll('[data-pub-cat]').forEach((btn) => {
-        btn.addEventListener('click', () => openPubCategoryList(btn.dataset.pubCat));
-      });
-
+      document.querySelectorAll('[data-pub-cat]').forEach((btn) => btn.addEventListener('click', () => openPubCategoryList(btn.dataset.pubCat)));
       document.getElementById('btnBackToPublishMenu').addEventListener('click', () => showScreen(screens.publish));
       document.getElementById('btnBackToPubFormats').addEventListener('click', () => openPubCategoryList(pubConfig.category));
       document.getElementById('btnBackToPubUpload').addEventListener('click', () => showScreen(screens.pubUpload));
 
       document.getElementById('btnOpenPubNotice').addEventListener('click', () => {
         const item = pubConfig.item;
-        document.getElementById('pubNoticeTitle').textContent = item.noticeHead;
-        document.getElementById('pubNoticeFree').textContent = item.noticeFree;
-        document.getElementById('pubNoticeAvgHead').textContent = item.noticeAvgHead;
-        document.getElementById('pubNoticeList').innerHTML = item.noticeSpecs.map((t) => `<li>${t}</li>`).join('');
+        document.getElementById('pubNoticeTitle').textContent = item.noticeHead; document.getElementById('pubNoticeFree').textContent = item.noticeFree;
+        document.getElementById('pubNoticeAvgHead').textContent = item.noticeAvgHead; document.getElementById('pubNoticeList').innerHTML = item.noticeSpecs.map((t) => `<li>${t}</li>`).join('');
         pubNoticeModal.classList.remove('hidden');
       });
       document.getElementById('btnClosePubNotice').addEventListener('click', () => pubNoticeModal.classList.add('hidden'));
-      pubNoticeModal.addEventListener('click', (e) => { if (e.target === pubNoticeModal) pubNoticeModal.classList.add('hidden'); });
-
       document.getElementById('btnClosePubLimit').addEventListener('click', () => pubLimitModal.classList.add('hidden'));
-      pubLimitModal.addEventListener('click', (e) => { if (e.target === pubLimitModal) pubLimitModal.classList.add('hidden'); });
 
       document.getElementById('pubPhotoInput').addEventListener('change', (e) => {
-        const rawFiles = Array.from(e.target.files || []);
-        e.target.value = '';
-        if (!rawFiles.length) return;
-
-        const item = pubConfig.item;
-        let files = rawFiles;
-        let overLimit = false;
-        if (rawFiles.length > item.maxFiles) {
-          files = rawFiles.slice(0, item.maxFiles);
-          overLimit = true;
-          document.getElementById('pubLimitText').textContent = item.limitMessage;
-        }
-
-        Promise.all(
-          files.map(
-            (file) =>
-              new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = () => {
-                  const img = new Image();
-                  img.onload = () => resolve({ name: file.name, img });
-                  img.src = reader.result;
-                };
-                reader.readAsDataURL(file);
-              })
-          )
-        ).then((loaded) => {
-          pubConfig.images = loaded;
-          pubConfig.activeIndex = 0;
-          renderPubFileTabs();
-          showScreen(screens.pubCrop);
-          if (overLimit) pubLimitModal.classList.remove('hidden');
-        });
+        const rawFiles = Array.from(e.target.files || []); e.target.value = ''; if (!rawFiles.length) return;
+        const item = pubConfig.item, overLimit = rawFiles.length > item.maxFiles, files = overLimit ? rawFiles.slice(0, item.maxFiles) : rawFiles;
+        if (overLimit) document.getElementById('pubLimitText').textContent = item.limitMessage;
+        Promise.all(files.map((file) => new Promise((resolve) => {
+          const reader = new FileReader(); reader.onload = () => { const img = new Image(); img.onload = () => resolve({ name: file.name, img }); img.src = reader.result; }; reader.readAsDataURL(file);
+        }))).then((loaded) => { pubConfig.images = loaded; pubConfig.activeIndex = 0; renderPubFileTabs(); showScreen(screens.pubCrop); if (overLimit) pubLimitModal.classList.remove('hidden'); });
       });
 
       document.querySelectorAll('.pub-crop-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.pub-crop-btn').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          pubConfig.cropMode = btn.dataset.crop;
-          drawPubPreview();
+          btn.classList.add('active'); pubConfig.cropMode = btn.dataset.crop; drawPubPreview();
         });
       });
 
       document.getElementById('btnPubProcess').addEventListener('click', () => {
-        pubDownloadStatus.textContent = '';
-        document.getElementById('btnPubDownloadPrimary').textContent = (pubConfig.item.primaryExt || 'PNG').toUpperCase();
-        showScreen(screens.pubDone);
+        pubDownloadStatus.textContent = ''; document.getElementById('btnPubDownloadPrimary').textContent = (pubConfig.item.primaryExt || 'PNG').toUpperCase(); showScreen(screens.pubDone);
       });
 
       document.getElementById('btnPubDownloadPrimary').addEventListener('click', () => {
-        const out = buildPubExportCanvas();
-        const filename = `${pubConfig.category}_${pubConfig.preset.id}_${pubConfig.cropMode}.png`;
-        out.toBlob((blob) => {
-          if (blob) triggerBlobDownload(blob, filename);
-          pubDownloadStatus.textContent = `PNG скачан (${filename}).`;
-        }, 'image/png');
+        const out = buildPubExportCanvas(), filename = `${pubConfig.category}_${pubConfig.preset.id}_${pubConfig.cropMode}.png`;
+        out.toBlob((blob) => { if (blob) triggerBlobDownload(blob, filename); pubDownloadStatus.textContent = `PNG скачан (${filename}).`; }, 'image/png');
       });
 
       document.getElementById('btnPubDownloadJpg').addEventListener('click', () => {
@@ -1825,26 +1351,18 @@
         if (pubConfig.preset.mode === 'carousel3') {
           const sliceW = Math.floor(out.width / 3);
           for (let i = 0; i < 3; i++) {
-            const part = document.createElement('canvas');
-            part.width = sliceW;
-            part.height = out.height;
+            const part = document.createElement('canvas'); part.width = sliceW; part.height = out.height;
             part.getContext('2d').drawImage(out, i * sliceW, 0, sliceW, out.height, 0, 0, sliceW, out.height);
-            const filename = `carousel_${i + 1}_of_3.jpg`;
-            triggerBlobDownload(new Blob([canvasToJpegBytes(part, 0.88)], { type: 'image/jpeg' }), filename);
+            triggerBlobDownload(new Blob([canvasToJpegBytes(part, 0.88)], { type: 'image/jpeg' }), `carousel_${i + 1}_of_3.jpg`);
           }
-          pubDownloadStatus.textContent = 'Скачаны 3 фрагмента карусели без шва (JPEG).';
-          return;
+          pubDownloadStatus.textContent = 'Скачаны 3 фрагмента карусели без шва (JPEG).'; return;
         }
         const filename = `${pubConfig.category}_${pubConfig.preset.id}_${pubConfig.cropMode}.jpg`;
         triggerBlobDownload(new Blob([canvasToJpegBytes(out, 0.88)], { type: 'image/jpeg' }), filename);
         pubDownloadStatus.textContent = `JPEG скачан (${filename}).`;
       });
 
-      document.getElementById('btnPubStartOver').addEventListener('click', () => {
-        pubConfig.images = [];
-        pubConfig.activeIndex = 0;
-        showScreen(screens.pubUpload);
-      });
+      document.getElementById('btnPubStartOver').addEventListener('click', () => { pubConfig.images = []; pubConfig.activeIndex = 0; showScreen(screens.pubUpload); });
     })();
   </script>
 </body>
