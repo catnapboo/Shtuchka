@@ -8,6 +8,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Caveat:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <style>
+    @font-face {
+      font-family: "A24";
+      src: local("A24 Regular"), local("A24-Regular"), url("A24-Regular.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
       --bg: #f6f5f2;
       --paper: #faf9f6;
@@ -16,6 +24,7 @@
       --red: #ff1919;
       --blur-red: #ff1e2d;
       --magenta: #e61e7a;
+      --fresh-grass: #4fa828;
       --acid-lime: #88d616;
       --cobalt: #2235d8;
       --lemon: #ffe226;
@@ -59,7 +68,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px clamp(20px, 5vw, 64px);
+      padding: 14px clamp(16px, 4vw, 48px);
       background: rgba(246, 245, 242, 0.9);
       backdrop-filter: blur(6px);
       border-bottom: 1px solid var(--rule);
@@ -90,10 +99,13 @@
       position: relative;
       z-index: 2;
       min-height: 100dvh;
-      padding: 92px clamp(20px, 5vw, 64px) 64px;
+      padding: 68px 0 0;
       display: grid;
       align-content: start;
       gap: 28px;
+    }
+    .screen:not(#screenHome) {
+      padding: 92px clamp(20px, 5vw, 64px) 64px;
     }
     .screen.crop-fit {
       height: 100dvh;
@@ -111,59 +123,111 @@
       gap: 22px;
     }
 
-    /* Главный экран в духе референсов */
+    /* Главный экран: размытый SHTUCHKA от края до края на десктопе, в рамках на телефоне */
     .home-stage {
-      position: relative;
       width: 100%;
-      max-width: 1320px;
-      margin: 0 auto;
-      min-height: calc(100dvh - 156px);
       display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.65fr);
-      align-items: center;
-      gap: clamp(24px, 5vw, 72px);
-    }
-    @media (max-width: 860px) {
-      .home-stage { grid-template-columns: 1fr; align-content: center; gap: 40px; }
+      grid-template-rows: auto auto 1fr;
+      gap: clamp(28px, 5vh, 56px);
     }
 
-    .title-zone { position: relative; padding-top: 24px; }
+    .hero-banner {
+      position: relative;
+      width: 100%;
+      padding: clamp(18px, 3vw, 34px) clamp(16px, 4vw, 48px) 10px;
+      overflow: hidden;
+    }
     .brand-blur {
-      position: absolute;
-      top: -46px;
-      left: -32px;
-      font-size: clamp(78px, 17vw, 220px);
+      width: 100%;
+      font-size: clamp(46px, 14.2vw, 224px);
       font-weight: 800;
       line-height: 0.82;
-      letter-spacing: -0.05em;
+      letter-spacing: -0.055em;
       color: var(--blur-red);
-      filter: blur(16px);
+      filter: blur(5.5px);
       opacity: 0.92;
       user-select: none;
       pointer-events: none;
+      text-align: center;
       white-space: nowrap;
+      max-width: 100%;
+    }
+    .brand-overlay {
+      position: relative;
+      margin-top: clamp(-36px, -6.5vw, -88px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 16px;
+      z-index: 2;
     }
     .brand-sharp {
-      position: relative;
-      font-size: clamp(44px, 7.6vw, 96px);
+      font-size: clamp(34px, 6.2vw, 84px);
       font-weight: 800;
-      line-height: 0.88;
+      line-height: 0.9;
       letter-spacing: -0.04em;
       color: var(--ink);
     }
     .brand-note {
-      margin-top: 10px;
-      font-family: "Caveat", cursive;
-      font-size: 26px;
-      color: var(--red);
+      font-family: "A24", "Syne", sans-serif;
+      font-weight: 400;
+      font-size: clamp(18px, 2.5vw, 30px);
+      letter-spacing: 0.02em;
+      color: var(--fresh-grass);
+    }
+
+    /* Разграниченная зона вопроса и кнопок с градиентными кругами */
+    .choice-zone {
+      position: relative;
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: clamp(34px, 6vh, 68px) clamp(18px, 4vw, 48px) clamp(24px, 4vh, 44px);
+      display: grid;
+      gap: clamp(24px, 4vh, 38px);
+    }
+    .choice-halo {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(18px);
+    }
+    .halo-question {
+      width: min(520px, 86vw);
+      height: min(240px, 34vw);
+      top: 0;
+      left: 2%;
+      background: radial-gradient(circle at 35% 50%, rgba(255, 30, 45, 0.22), rgba(255, 226, 38, 0.16) 62%, transparent 76%);
+    }
+    .halo-print {
+      width: min(360px, 66vw);
+      height: min(210px, 32vw);
+      bottom: 4%;
+      left: 4%;
+      background: radial-gradient(circle, rgba(79, 168, 40, 0.24), transparent 72%);
+    }
+    .halo-publish {
+      width: min(380px, 70vw);
+      height: min(220px, 34vw);
+      bottom: 0;
+      left: 34%;
+      background: radial-gradient(circle, rgba(230, 30, 122, 0.2), rgba(34, 53, 216, 0.14) 60%, transparent 75%);
     }
 
     h1, h2 {
-      margin: 26px 0 0;
-      font-size: clamp(24px, 3.6vw, 44px);
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      font-size: clamp(32px, 5.8vw, 72px);
       font-weight: 800;
-      line-height: 1.02;
-      letter-spacing: -0.03em;
+      line-height: 0.98;
+      letter-spacing: -0.035em;
+      max-width: 16ch;
+    }
+    .screen:not(#screenHome) h1,
+    .screen:not(#screenHome) h2 {
+      font-size: clamp(24px, 3.6vw, 44px);
       max-width: 20ch;
     }
     .screen.crop-fit h2 { margin: 0; font-size: clamp(22px, 2.8vw, 32px); }
@@ -175,66 +239,66 @@
     }
 
     .paths {
+      position: relative;
+      z-index: 1;
       display: flex;
       flex-wrap: wrap;
-      gap: 28px;
-      margin-top: 36px;
-      align-items: baseline;
+      gap: clamp(16px, 3vw, 32px);
+      align-items: center;
     }
     .path-btn {
       appearance: none;
-      border: none;
-      border-bottom: 3px solid var(--ink);
-      background: none;
-      padding: 6px 0 8px;
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      background: rgba(250, 249, 246, 0.88);
+      padding: clamp(14px, 2vw, 22px) clamp(24px, 3.4vw, 40px);
       font-family: "Syne", sans-serif;
-      font-size: clamp(28px, 4.2vw, 52px);
+      font-size: clamp(22px, 3.2vw, 38px);
       font-weight: 800;
       letter-spacing: -0.03em;
       color: var(--ink);
       cursor: pointer;
       display: inline-flex;
       align-items: baseline;
-      gap: 10px;
+      gap: 12px;
+      transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease;
     }
-    .path-btn:hover { color: var(--red); border-bottom-color: var(--red); }
-    .path-idx { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--muted); }
+    .path-btn:hover {
+      transform: translateY(-2px);
+      background: var(--ink);
+      color: var(--bg);
+    }
+    .path-btn:last-child {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+    }
+    .path-btn:last-child:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+    .path-idx { font-family: "IBM Plex Mono", monospace; font-size: 12px; opacity: 0.72; }
 
-    .spin-column { display: grid; justify-items: center; gap: 14px; }
-    .spin-frame {
+    /* Яблоко из вложения во всю ширину внизу экрана */
+    .apple-edge-bleed {
       position: relative;
-      width: min(340px, 78vw);
-      aspect-ratio: 1 / 1;
-      display: grid;
-      place-items: center;
+      width: 100%;
+      margin-top: auto;
+      line-height: 0;
+      overflow: hidden;
     }
-    .spin-frame::before {
-      content: "";
-      position: absolute;
-      inset: 10%;
-      border: 1px solid var(--guide);
-      pointer-events: none;
-    }
-    .spin-frame img {
-      width: 86%;
-      height: 86%;
-      object-fit: contain;
+    .apple-edge-bleed img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+      clip-path: inset(8% 8% 8% 8% round 46px);
       mix-blend-mode: multiply;
+      filter: contrast(1.08) saturate(1.06);
     }
-    .spin-switcher { display: flex; gap: 16px; }
-    .spin-tab {
-      appearance: none;
-      border: none;
-      background: none;
-      padding: 0;
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 11.5px;
-      text-transform: uppercase;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .spin-tab.active { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 
+    /* Остальные экраны (сохранены из зафиксированной базы) */
     .pub-menu {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -458,10 +522,18 @@
   <!-- Экран 1: Заглавный -->
   <main id="screenHome" class="screen">
     <div class="home-stage">
-      <div class="title-zone">
+      <div class="hero-banner">
         <div class="brand-blur" aria-hidden="true">SHTUCHKA</div>
-        <div class="brand-sharp">SHTUCHKA</div>
-        <div class="brand-note">редакция макетов</div>
+        <div class="brand-overlay">
+          <div class="brand-sharp">SHTUCHKA</div>
+          <div class="brand-note">редакция макетов</div>
+        </div>
+      </div>
+
+      <div class="choice-zone">
+        <div class="choice-halo halo-question" aria-hidden="true"></div>
+        <div class="choice-halo halo-print" aria-hidden="true"></div>
+        <div class="choice-halo halo-publish" aria-hidden="true"></div>
         <h1 id="headline">Куда макет держит путь?</h1>
         <nav class="paths" aria-label="Выбор пути макета">
           <button id="btnPrint" class="path-btn" type="button">
@@ -473,15 +545,8 @@
         </nav>
       </div>
 
-      <div class="spin-column">
-        <div class="spin-frame">
-          <!-- Подставьте локальные GIF яблока и граната без генерации -->
-          <img id="spinMedia" src="apple-spin.gif" alt="Вращающийся плод" />
-        </div>
-        <div class="spin-switcher">
-          <button class="spin-tab active" type="button" data-spin="apple-spin.gif">Яблоко</button>
-          <button class="spin-tab" type="button" data-spin="pomegranate-spin.gif">Гранат</button>
-        </div>
+      <div class="apple-edge-bleed" aria-hidden="true">
+        <img id="homeAppleImg" src="apple-cutout.png" alt="" />
       </div>
     </div>
   </main>
@@ -790,70 +855,33 @@
       };
 
       const prepConfig = {
-        printKind: 'digital',
-        id: 'A4',
-        label: 'A4',
-        wMm: 297,
-        hMm: 210,
-        orientation: 'landscape',
-        colorMode: 'CMYK',
-        profile: 'FOGRA39',
-        cropMode: 'stretch',
-        images: [],
-        activeIndex: 0
+        printKind: 'digital', id: 'A4', label: 'A4', wMm: 297, hMm: 210,
+        orientation: 'landscape', colorMode: 'CMYK', profile: 'FOGRA39', cropMode: 'stretch', images: [], activeIndex: 0
       };
 
       const screens = {
-        home: document.getElementById('screenHome'),
-        publish: document.getElementById('screenPublish'),
-        pubFormats: document.getElementById('screenPubFormats'),
-        pubUpload: document.getElementById('screenPubUpload'),
-        pubCrop: document.getElementById('screenPubCrop'),
-        pubDone: document.getElementById('screenPubDone'),
-        kind: document.getElementById('screenPrintKind'),
-        formats: document.getElementById('screenPrintFormats'),
-        upload: document.getElementById('screenUpload'),
-        crop: document.getElementById('screenCrop'),
-        loading: document.getElementById('screenLoading'),
-        done: document.getElementById('screenDone')
+        home: document.getElementById('screenHome'), publish: document.getElementById('screenPublish'), pubFormats: document.getElementById('screenPubFormats'),
+        pubUpload: document.getElementById('screenPubUpload'), pubCrop: document.getElementById('screenPubCrop'), pubDone: document.getElementById('screenPubDone'),
+        kind: document.getElementById('screenPrintKind'), formats: document.getElementById('screenPrintFormats'), upload: document.getElementById('screenUpload'),
+        crop: document.getElementById('screenCrop'), loading: document.getElementById('screenLoading'), done: document.getElementById('screenDone')
       };
 
-      const sectionsEl = document.getElementById('sections');
-      const canvas = document.getElementById('fmtCanvas');
-      const detailsModal = document.getElementById('detailsModal');
-      const limitModal = document.getElementById('limitModal');
-      const customModal = document.getElementById('customModal');
-      const downloadStatus = document.getElementById('downloadStatus');
-      const fileTabsEl = document.getElementById('fileTabs');
-      const orientToggle = document.getElementById('orientToggle');
-      const labelLandscape = document.getElementById('labelLandscape');
-      const labelPortrait = document.getElementById('labelPortrait');
-
+      const sectionsEl = document.getElementById('sections'), canvas = document.getElementById('fmtCanvas');
+      const detailsModal = document.getElementById('detailsModal'), limitModal = document.getElementById('limitModal'), customModal = document.getElementById('customModal');
+      const downloadStatus = document.getElementById('downloadStatus'), fileTabsEl = document.getElementById('fileTabs');
+      const orientToggle = document.getElementById('orientToggle'), labelLandscape = document.getElementById('labelLandscape'), labelPortrait = document.getElementById('labelPortrait');
       let selectedId = null;
 
       function showScreen(target) {
         Object.values(screens).forEach((s) => s.classList.add('hidden'));
         target.classList.remove('hidden');
-        if (target === screens.crop) {
-          requestAnimationFrame(() => {
-            syncCanvasDimensions();
-            drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode);
-          });
-        }
-        if (target === screens.pubCrop) {
-          requestAnimationFrame(() => {
-            syncPubCanvasDimensions();
-            drawPubPreview();
-          });
-        }
+        if (target === screens.crop) requestAnimationFrame(() => { syncCanvasDimensions(); drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode); });
+        if (target === screens.pubCrop) requestAnimationFrame(() => { syncPubCanvasDimensions(); drawPubPreview(); });
       }
 
       function pickPhrase(list, storageKey) {
         let prev = -1;
-        try {
-          const raw = localStorage.getItem(storageKey);
-          if (raw !== null) prev = Number(raw);
-        } catch (_) {}
+        try { const raw = localStorage.getItem(storageKey); if (raw !== null) prev = Number(raw); } catch (_) {}
         const indices = list.map((_, i) => i).filter((i) => i !== prev);
         const pool = indices.length ? indices : list.map((_, i) => i);
         const next = pool[Math.floor(Math.random() * pool.length)];
@@ -864,51 +892,29 @@
       document.getElementById('headline').textContent = pickPhrase(HERO_PHRASES, 'fm_hero_phrase');
       document.getElementById('topNavBtn').addEventListener('click', () => showScreen(screens.home));
 
-      document.querySelectorAll('.spin-tab').forEach((tab) => {
-        tab.addEventListener('click', () => {
-          document.querySelectorAll('.spin-tab').forEach((t) => t.classList.remove('active'));
-          tab.classList.add('active');
-          document.getElementById('spinMedia').src = tab.dataset.spin;
-        });
-      });
-
       function getOrientedDimensions() {
-        const longSide = Math.max(prepConfig.wMm, prepConfig.hMm);
-        const shortSide = Math.min(prepConfig.wMm, prepConfig.hMm);
-        return prepConfig.orientation === 'portrait'
-          ? { wMm: shortSide, hMm: longSide }
-          : { wMm: longSide, hMm: shortSide };
+        const longSide = Math.max(prepConfig.wMm, prepConfig.hMm), shortSide = Math.min(prepConfig.wMm, prepConfig.hMm);
+        return prepConfig.orientation === 'portrait' ? { wMm: shortSide, hMm: longSide } : { wMm: longSide, hMm: shortSide };
       }
 
       function syncOrientationToggle() {
         const isPortrait = prepConfig.orientation === 'portrait';
         orientToggle.setAttribute('aria-checked', String(isPortrait));
-        labelLandscape.classList.toggle('active', !isPortrait);
-        labelPortrait.classList.toggle('active', isPortrait);
+        labelLandscape.classList.toggle('active', !isPortrait); labelPortrait.classList.toggle('active', isPortrait);
       }
 
       function syncCanvasDimensions() {
-        const { wMm, hMm } = getOrientedDimensions();
-        const ratio = wMm / hMm;
-        const stage = canvas.parentElement;
-        const availW = stage && stage.clientWidth > 40 ? stage.clientWidth - 8 : 560;
-        const availH = stage && stage.clientHeight > 40 ? stage.clientHeight - 8 : 340;
-        let boxW = availW;
-        let boxH = availH;
-        if (boxW / boxH > ratio) boxW = Math.max(80, Math.round(boxH * ratio));
-        else boxH = Math.max(80, Math.round(boxW / ratio));
-        canvas.width = boxW;
-        canvas.height = boxH;
+        const { wMm, hMm } = getOrientedDimensions(), ratio = wMm / hMm, stage = canvas.parentElement;
+        const availW = stage && stage.clientWidth > 40 ? stage.clientWidth - 8 : 560, availH = stage && stage.clientHeight > 40 ? stage.clientHeight - 8 : 340;
+        let boxW = availW, boxH = availH;
+        if (boxW / boxH > ratio) boxW = Math.max(80, Math.round(boxH * ratio)); else boxH = Math.max(80, Math.round(boxW / ratio));
+        canvas.width = boxW; canvas.height = boxH;
       }
 
       function setPrintKind(kind) {
-        prepConfig.printKind = kind;
-        const isWide = kind === 'wide';
-        prepConfig.colorMode = isWide ? 'RGB' : 'CMYK';
-        prepConfig.profile = isWide ? 'Широкоформатный RGB' : 'FOGRA39';
-        document.getElementById('formatsTitle').textContent = isWide
-          ? 'Форматы — широкоформатная печать:'
-          : 'Форматы — цифровая печать:';
+        prepConfig.printKind = kind; const isWide = kind === 'wide';
+        prepConfig.colorMode = isWide ? 'RGB' : 'CMYK'; prepConfig.profile = isWide ? 'Широкоформатный RGB' : 'FOGRA39';
+        document.getElementById('formatsTitle').textContent = isWide ? 'Форматы — широкоформатная печать:' : 'Форматы — цифровая печать:';
         document.getElementById('printSubtitle').textContent = pickPhrase(PRINT_PHRASES[kind], `fm_print_phrase_${kind}`);
         document.getElementById('customNote').textContent = isWide
           ? 'Укажите ширину и высоту. Выбран широкоформатный режим: будет заложен RGB и профиль для широкоформатной печати (даже если размер меньше SRA3).'
@@ -916,97 +922,54 @@
       }
 
       function applyFormatToConfig(id, customWmm, customHmm) {
-        const spec = FORMAT_SPECS[id] || FORMAT_SPECS.A4;
-        const wMm = id === 'custom' ? customWmm : spec.wMm;
-        const hMm = id === 'custom' ? customHmm : spec.hMm;
+        const spec = FORMAT_SPECS[id] || FORMAT_SPECS.A4, wMm = id === 'custom' ? customWmm : spec.wMm, hMm = id === 'custom' ? customHmm : spec.hMm;
         const isWide = prepConfig.printKind === 'wide';
-        prepConfig.id = id;
-        prepConfig.label = id === 'custom' ? `Свой (${Math.round(wMm)}×${Math.round(hMm)} мм)` : spec.label;
-        prepConfig.wMm = wMm;
-        prepConfig.hMm = hMm;
-        prepConfig.orientation = wMm >= hMm ? 'landscape' : 'portrait';
-        prepConfig.colorMode = isWide ? 'RGB' : 'CMYK';
-        prepConfig.profile = isWide ? 'Широкоформатный RGB' : 'FOGRA39';
+        prepConfig.id = id; prepConfig.label = id === 'custom' ? `Свой (${Math.round(wMm)}×${Math.round(hMm)} мм)` : spec.label;
+        prepConfig.wMm = wMm; prepConfig.hMm = hMm; prepConfig.orientation = wMm >= hMm ? 'landscape' : 'portrait';
+        prepConfig.colorMode = isWide ? 'RGB' : 'CMYK'; prepConfig.profile = isWide ? 'Широкоформатный RGB' : 'FOGRA39';
         syncOrientationToggle();
       }
 
       function updateUploadScreen() {
-        const isWide = prepConfig.printKind === 'wide';
-        const { wMm, hMm } = getOrientedDimensions();
+        const isWide = prepConfig.printKind === 'wide', { wMm, hMm } = getOrientedDimensions();
         document.getElementById('uploadTitle').textContent = `${prepConfig.label} — ${isWide ? 'широкоформатная' : 'цифровая'}`;
         document.getElementById('cropTitle').textContent = `Как разместить под ${prepConfig.label}?`;
         document.getElementById('loadingText').textContent = `Готовим файл ${prepConfig.label}…`;
-
-        const noteEl = document.getElementById('colorNote');
-        const swatchEl = document.getElementById('swatchDemo');
-        const modalTitle = document.getElementById('modalTitle');
-        const modalLead = document.getElementById('modalLead');
-        const modalSpecs = document.getElementById('modalSpecs');
-
+        const noteEl = document.getElementById('colorNote'), swatchEl = document.getElementById('swatchDemo');
+        const modalTitle = document.getElementById('modalTitle'), modalLead = document.getElementById('modalLead'), modalSpecs = document.getElementById('modalSpecs');
         if (isWide) {
           noteEl.textContent = 'Бумага — не экран телефона! Готовим файл к печати, но цвета могут слегка измениться:';
-          swatchEl.innerHTML =
-            '<div class="swatch swatch-rgb">RGB</div>' +
-            '<div class="swatch-arrow" aria-hidden="true">-&gt;</div>' +
-            '<div class="swatch swatch-wide">WIDE RGB</div>';
+          swatchEl.innerHTML = '<div class="swatch swatch-rgb">RGB</div><div class="swatch-arrow">-&gt;</div><div class="swatch swatch-wide">WIDE RGB</div>';
           modalTitle.textContent = 'Регламент: широкоформатная печать';
           modalLead.textContent = `Целевой формат ${Math.round(wMm)} × ${Math.round(hMm)} мм. Принудительная цветоделённая конвертация в CMYK не применяется.`;
-          modalSpecs.innerHTML =
-            '<li>Цветовое пространство: RGB (сохранение широкого охвата для струйных/сольвентных/УФ-плоттеров).</li>' +
-            '<li>Профиль FOGRA39 не внедряется, чтобы избежать нецелевого клиппинга хроматических каналов.</li>' +
-            '<li>Геометрия PDF MediaBox задаётся в пунктах (1 мм = 2.8346 pt) по выбранной ориентации.</li>' +
-            '<li>Вылеты за обрез (bleed) в базовом профиле не добавляются.</li>';
+          modalSpecs.innerHTML = '<li>Цветовое пространство: RGB.</li><li>Профиль FOGRA39 не внедряется.</li><li>MediaBox в pt по ориентации.</li>';
         } else {
           noteEl.textContent = 'Бумага — не экран телефона! Готовим файл к печати, но цвета поменяются примерно так:';
-          swatchEl.innerHTML =
-            '<div class="swatch swatch-rgb">RGB</div>' +
-            '<div class="swatch-arrow" aria-hidden="true">-&gt;</div>' +
-            '<div class="swatch swatch-cmyk">CMYK</div>';
+          swatchEl.innerHTML = '<div class="swatch swatch-rgb">RGB</div><div class="swatch-arrow">-&gt;</div><div class="swatch swatch-cmyk">CMYK</div>';
           modalTitle.textContent = 'Регламент: цифровая печать';
-          modalLead.textContent = `Целевой формат ${Math.round(wMm)} × ${Math.round(hMm)} мм (в пределах SRA3 320 × 450 мм). Расчёт ориентирован на офсетный/цифровой стандарт FOGRA39.`;
-          modalSpecs.innerHTML =
-            '<li>Цветовая модель: CMYK (перевод из аддитивного RGB в субтрактивный синтез C/M/Y/K).</li>' +
-            '<li>Целевой профиль: FOGRA39 (ISO Coated v2) — компрессия насыщенных RGB-зон (красный, синий, неон) в допустимый охват бумаги.</li>' +
-            '<li>Контроль суммарного краскопереноса (TAC) на уровне типографских норм для предотвращения отмарывания.</li>' +
-            '<li>Формирование MediaBox в PDF по пересчёту мм -> pt (2.83464567) с учётом ориентации.</li>';
+          modalLead.textContent = `Целевой формат ${Math.round(wMm)} × ${Math.round(hMm)} мм (в пределах SRA3 320 × 450 мм). FOGRA39.`;
+          modalSpecs.innerHTML = '<li>Цветовая модель: CMYK.</li><li>Целевой профиль: FOGRA39.</li><li>MediaBox в pt по ориентации.</li>';
         }
-
         syncCanvasDimensions();
       }
 
       function drawImageOnCanvas(targetCanvas, img, mode) {
-        const c = targetCanvas.getContext('2d');
-        const w = targetCanvas.width;
-        const h = targetCanvas.height;
-        c.clearRect(0, 0, w, h);
-        c.fillStyle = '#ffffff';
-        c.fillRect(0, 0, w, h);
+        const c = targetCanvas.getContext('2d'), w = targetCanvas.width, h = targetCanvas.height;
+        c.clearRect(0, 0, w, h); c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h);
         if (!img) return;
-        const iw = img.naturalWidth || img.width;
-        const ih = img.naturalHeight || img.height;
+        const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
         if (mode === 'stretch') c.drawImage(img, 0, 0, w, h);
-        else if (mode === 'fit') {
-          const scale = Math.min(w / iw, h / ih);
-          c.drawImage(img, (w - iw * scale) / 2, (h - ih * scale) / 2, iw * scale, ih * scale);
-        } else {
-          const scale = Math.max(w / iw, h / ih);
-          c.drawImage(img, (w - iw * scale) / 2, (h - ih * scale) / 2, iw * scale, ih * scale);
-        }
+        else if (mode === 'fit') { const scale = Math.min(w / iw, h / ih); c.drawImage(img, (w - iw * scale) / 2, (h - ih * scale) / 2, iw * scale, ih * scale); }
+        else { const scale = Math.max(w / iw, h / ih); c.drawImage(img, (w - iw * scale) / 2, (h - ih * scale) / 2, iw * scale, ih * scale); }
       }
 
       function renderFileTabs() {
         fileTabsEl.innerHTML = '';
         if (prepConfig.images.length <= 1) return;
         prepConfig.images.forEach((item, idx) => {
-          const tab = document.createElement('button');
-          tab.type = 'button';
-          tab.className = 'file-tab' + (idx === prepConfig.activeIndex ? ' active' : '');
+          const tab = document.createElement('button'); tab.type = 'button'; tab.className = 'file-tab' + (idx === prepConfig.activeIndex ? ' active' : '');
           tab.textContent = `${idx + 1}. ${item.name}`;
-          tab.addEventListener('click', () => {
-            prepConfig.activeIndex = idx;
-            renderFileTabs();
-            drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode);
-          });
+          tab.addEventListener('click', () => { prepConfig.activeIndex = idx; renderFileTabs(); drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode); });
           fileTabsEl.appendChild(tab);
         });
       }
@@ -1014,21 +977,14 @@
       function getActiveImage() { return prepConfig.images[prepConfig.activeIndex]?.img || null; }
 
       function triggerBlobDownload(blob, filename) {
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = filename;
-        link.rel = 'noopener';
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
+        const url = URL.createObjectURL(blob), link = document.createElement('a');
+        link.href = url; link.download = filename; link.rel = 'noopener';
+        document.body.appendChild(link); link.click(); link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
       }
 
       function renderExportCanvas() {
-        const { wMm, hMm } = getOrientedDimensions();
-        const ratio = wMm / hMm;
-        const base = prepConfig.printKind === 'wide' ? 1800 : 1240;
+        const { wMm, hMm } = getOrientedDimensions(), ratio = wMm / hMm, base = prepConfig.printKind === 'wide' ? 1800 : 1240;
         const out = document.createElement('canvas');
         if (ratio >= 1) { out.width = base; out.height = Math.max(200, Math.round(base / ratio)); }
         else { out.height = base; out.width = Math.max(200, Math.round(base * ratio)); }
@@ -1037,27 +993,18 @@
       }
 
       function canvasToJpegBytes(targetCanvas, quality = 0.92) {
-        const base64 = targetCanvas.toDataURL('image/jpeg', quality).split(',')[1] || '';
-        const binary = atob(base64);
-        const bytes = new Uint8Array(binary.length);
+        const base64 = targetCanvas.toDataURL('image/jpeg', quality).split(',')[1] || '', binary = atob(base64), bytes = new Uint8Array(binary.length);
         for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
         return bytes;
       }
 
       function buildPdfBlob(targetCanvas, dimsMm) {
-        const { wMm, hMm } = dimsMm || getOrientedDimensions();
-        const jpgBytes = canvasToJpegBytes(targetCanvas, 0.92);
-        const mmToPt = 2.83464567;
-        const pageW = (wMm * mmToPt).toFixed(2);
-        const pageH = (hMm * mmToPt).toFixed(2);
-        const enc = new TextEncoder();
-        const parts = [];
-        const offsets = [0];
+        const { wMm, hMm } = dimsMm || getOrientedDimensions(), jpgBytes = canvasToJpegBytes(targetCanvas, 0.92), mmToPt = 2.83464567;
+        const pageW = (wMm * mmToPt).toFixed(2), pageH = (hMm * mmToPt).toFixed(2), enc = new TextEncoder(), parts = [], offsets = [0];
         let totalLen = 0;
         const pushStr = (s) => { const b = enc.encode(s); parts.push(b); totalLen += b.length; };
         const pushBytes = (b) => { parts.push(b); totalLen += b.length; };
         const markObj = (id) => { offsets[id] = totalLen; };
-
         pushStr('%PDF-1.4\n');
         markObj(1); pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
         markObj(2); pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
@@ -1066,119 +1013,47 @@
         pushBytes(jpgBytes); pushStr('\nendstream\nendobj\n');
         const contentStream = `q ${pageW} 0 0 ${pageH} 0 0 cm /Im0 Do Q\n`;
         markObj(5); pushStr(`5 0 obj\n<< /Length ${enc.encode(contentStream).length} >>\nstream\n${contentStream}endstream\nendobj\n`);
-        const xrefStart = totalLen;
-        pushStr('xref\n0 6\n0000000000 65535 f \n');
+        const xrefStart = totalLen; pushStr('xref\n0 6\n0000000000 65535 f \n');
         for (let i = 1; i <= 5; i++) pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
         pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
         return new Blob(parts, { type: 'application/pdf' });
       }
 
-      function syncSelection() {
-        document.querySelectorAll('.fmt-btn').forEach((el) => el.classList.toggle('selected', el.dataset.id === selectedId));
-      }
+      function syncSelection() { document.querySelectorAll('.fmt-btn').forEach((el) => el.classList.toggle('selected', el.dataset.id === selectedId)); }
 
       function buildSections() {
         sectionsEl.innerHTML = '';
         const blocks = BLOCKS_BY_KIND[prepConfig.printKind] || BLOCKS_BY_KIND.digital;
         blocks.forEach((blockCfg) => {
-          const block = document.createElement('div');
-          block.className = 'block';
-          const head = document.createElement('button');
-          head.type = 'button';
-          head.className = 'block-head';
+          const block = document.createElement('div'); block.className = 'block';
+          const head = document.createElement('button'); head.type = 'button'; head.className = 'block-head';
           head.innerHTML = `<span>${blockCfg.label}</span><span class="arrow">v</span>`;
-          head.addEventListener('click', () => {
-            const isOpen = block.classList.toggle('open');
-            head.querySelector('.arrow').textContent = isOpen ? '^' : 'v';
-          });
-          const body = document.createElement('div');
-          body.className = 'block-body';
+          head.addEventListener('click', () => { const isOpen = block.classList.toggle('open'); head.querySelector('.arrow').textContent = isOpen ? '^' : 'v'; });
+          const body = document.createElement('div'); body.className = 'block-body';
           blockCfg.items.forEach((id) => {
-            const item = FORMAT_SPECS[id] || FORMAT_SPECS.A4;
-            const card = document.createElement('div');
-            card.className = 'card';
-            const top = document.createElement('div');
-            top.className = 'card-top';
-            const fmtBtn = document.createElement('button');
-            fmtBtn.type = 'button';
-            fmtBtn.className = 'fmt-btn';
-            fmtBtn.dataset.id = item.id;
-            fmtBtn.textContent = item.label;
-            fmtBtn.addEventListener('click', () => {
-              selectedId = item.id;
-              syncSelection();
-              applyFormatToConfig(item.id);
-              updateUploadScreen();
-              showScreen(screens.upload);
-            });
-            const infoBtn = document.createElement('button');
-            infoBtn.type = 'button';
-            infoBtn.className = 'info-btn';
-            infoBtn.textContent = 'i';
-            infoBtn.setAttribute('aria-label', `Информация о ${item.label}`);
-            infoBtn.addEventListener('click', (e) => {
-              e.stopPropagation();
-              const alreadyOpen = card.classList.contains('open');
-              document.querySelectorAll('.card.open').forEach((c) => c.classList.remove('open'));
-              if (!alreadyOpen) card.classList.add('open');
-            });
-            const tip = document.createElement('div');
-            tip.className = 'tip';
-            tip.textContent = item.tip;
-            top.append(fmtBtn, infoBtn);
-            card.append(top, tip);
-            body.appendChild(card);
+            const item = FORMAT_SPECS[id] || FORMAT_SPECS.A4, card = document.createElement('div'); card.className = 'card';
+            const top = document.createElement('div'); top.className = 'card-top';
+            const fmtBtn = document.createElement('button'); fmtBtn.type = 'button'; fmtBtn.className = 'fmt-btn'; fmtBtn.dataset.id = item.id; fmtBtn.textContent = item.label;
+            fmtBtn.addEventListener('click', () => { selectedId = item.id; syncSelection(); applyFormatToConfig(item.id); updateUploadScreen(); showScreen(screens.upload); });
+            const infoBtn = document.createElement('button'); infoBtn.type = 'button'; infoBtn.className = 'info-btn'; infoBtn.textContent = 'i';
+            infoBtn.addEventListener('click', (e) => { e.stopPropagation(); card.classList.toggle('open'); });
+            const tip = document.createElement('div'); tip.className = 'tip'; tip.textContent = item.tip;
+            top.append(fmtBtn, infoBtn); card.append(top, tip); body.appendChild(card);
           });
-          block.append(head, body);
-          sectionsEl.appendChild(block);
+          block.append(head, body); sectionsEl.appendChild(block);
         });
-
-        const customItem = FORMAT_SPECS.custom;
-        const customCard = document.createElement('div');
-        customCard.className = 'card';
-        const top = document.createElement('div');
-        top.className = 'card-top';
-        const fmtBtn = document.createElement('button');
-        fmtBtn.type = 'button';
-        fmtBtn.className = 'fmt-btn';
-        fmtBtn.dataset.id = customItem.id;
-        fmtBtn.textContent = customItem.label;
-        fmtBtn.addEventListener('click', () => {
-          selectedId = customItem.id;
-          syncSelection();
-          customModal.classList.remove('hidden');
-        });
-        const infoBtn = document.createElement('button');
-        infoBtn.type = 'button';
-        infoBtn.className = 'info-btn';
-        infoBtn.textContent = 'i';
-        infoBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          customCard.classList.toggle('open');
-        });
-        const tip = document.createElement('div');
-        tip.className = 'tip';
-        tip.textContent = customItem.tip;
-        top.append(fmtBtn, infoBtn);
-        customCard.append(top, tip);
-        sectionsEl.appendChild(customCard);
-        syncSelection();
+        const customItem = FORMAT_SPECS.custom, customCard = document.createElement('div'); customCard.className = 'card';
+        const top = document.createElement('div'); top.className = 'card-top';
+        const fmtBtn = document.createElement('button'); fmtBtn.type = 'button'; fmtBtn.className = 'fmt-btn'; fmtBtn.dataset.id = customItem.id; fmtBtn.textContent = customItem.label;
+        fmtBtn.addEventListener('click', () => { selectedId = customItem.id; syncSelection(); customModal.classList.remove('hidden'); });
+        const infoBtn = document.createElement('button'); infoBtn.type = 'button'; infoBtn.className = 'info-btn'; infoBtn.textContent = 'i';
+        infoBtn.addEventListener('click', (e) => { e.stopPropagation(); customCard.classList.toggle('open'); });
+        const tip = document.createElement('div'); tip.className = 'tip'; tip.textContent = customItem.tip;
+        top.append(fmtBtn, infoBtn); customCard.append(top, tip); sectionsEl.appendChild(customCard); syncSelection();
       }
 
-      document.querySelectorAll('[data-kind-info]').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const card = document.querySelector(`[data-kind-card="${btn.dataset.kindInfo}"]`);
-          const alreadyOpen = card.classList.contains('open');
-          document.querySelectorAll('[data-kind-card]').forEach((c) => c.classList.remove('open'));
-          if (!alreadyOpen) card.classList.add('open');
-        });
-      });
-
-      document.getElementById('btnPrint').addEventListener('click', () => {
-        document.getElementById('kindSubtitle').textContent = pickPhrase(KIND_PHRASES, 'fm_kind_phrase');
-        showScreen(screens.kind);
-      });
+      document.querySelectorAll('[data-kind-info]').forEach((btn) => btn.addEventListener('click', (e) => { e.stopPropagation(); document.querySelector(`[data-kind-card="${btn.dataset.kindInfo}"]`).classList.toggle('open'); }));
+      document.getElementById('btnPrint').addEventListener('click', () => { document.getElementById('kindSubtitle').textContent = pickPhrase(KIND_PHRASES, 'fm_kind_phrase'); showScreen(screens.kind); });
       document.getElementById('btnKindWide').addEventListener('click', () => { setPrintKind('wide'); buildSections(); showScreen(screens.formats); });
       document.getElementById('btnKindDigital').addEventListener('click', () => { setPrintKind('digital'); buildSections(); showScreen(screens.formats); });
       document.getElementById('btnPublish').addEventListener('click', () => showScreen(screens.publish));
@@ -1198,287 +1073,140 @@
       customModal.addEventListener('click', (e) => { if (e.target === customModal) customModal.classList.add('hidden'); });
 
       document.getElementById('btnApplyCustom').addEventListener('click', () => {
-        const rawW = Number(document.getElementById('customW').value);
-        const rawH = Number(document.getElementById('customH').value);
-        const unit = document.getElementById('customUnit').value;
+        const rawW = Number(document.getElementById('customW').value), rawH = Number(document.getElementById('customH').value), unit = document.getElementById('customUnit').value;
         if (!rawW || !rawH || rawW <= 0 || rawH <= 0) return;
         let wMm = rawW, hMm = rawH;
-        if (unit === 'cm') { wMm = rawW * 10; hMm = rawH * 10; }
-        else if (unit === 'px') { wMm = (rawW * 25.4) / 300; hMm = (rawH * 25.4) / 300; }
-        applyFormatToConfig('custom', wMm, hMm);
-        customModal.classList.add('hidden');
-        updateUploadScreen();
-        showScreen(screens.upload);
+        if (unit === 'cm') { wMm = rawW * 10; hMm = rawH * 10; } else if (unit === 'px') { wMm = (rawW * 25.4) / 300; hMm = (rawH * 25.4) / 300; }
+        applyFormatToConfig('custom', wMm, hMm); customModal.classList.add('hidden'); updateUploadScreen(); showScreen(screens.upload);
       });
 
       document.getElementById('photoInput').addEventListener('change', (e) => {
-        const rawFiles = Array.from(e.target.files || []);
-        e.target.value = '';
-        if (!rawFiles.length) return;
-        const overLimit = rawFiles.length > FREE_MAX_FILES;
-        const files = overLimit ? rawFiles.slice(0, FREE_MAX_FILES) : rawFiles;
+        const rawFiles = Array.from(e.target.files || []); e.target.value = ''; if (!rawFiles.length) return;
+        const overLimit = rawFiles.length > FREE_MAX_FILES, files = overLimit ? rawFiles.slice(0, FREE_MAX_FILES) : rawFiles;
         Promise.all(files.map((file) => new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => { const img = new Image(); img.onload = () => resolve({ name: file.name, img }); img.src = reader.result; };
-          reader.readAsDataURL(file);
-        }))).then((loaded) => {
-          prepConfig.images = loaded;
-          prepConfig.activeIndex = 0;
-          renderFileTabs();
-          showScreen(screens.crop);
-          if (overLimit) limitModal.classList.remove('hidden');
-        });
+          const reader = new FileReader(); reader.onload = () => { const img = new Image(); img.onload = () => resolve({ name: file.name, img }); img.src = reader.result; }; reader.readAsDataURL(file);
+        }))).then((loaded) => { prepConfig.images = loaded; prepConfig.activeIndex = 0; renderFileTabs(); showScreen(screens.crop); if (overLimit) limitModal.classList.remove('hidden'); });
       });
 
-      document.querySelectorAll('.crop-btn:not(.pub-crop-btn)').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.crop-btn:not(.pub-crop-btn)').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          prepConfig.cropMode = btn.dataset.crop;
-          drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode);
-        });
-      });
+      document.querySelectorAll('.crop-btn:not(.pub-crop-btn)').forEach((btn) => btn.addEventListener('click', () => {
+        document.querySelectorAll('.crop-btn:not(.pub-crop-btn)').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active'); prepConfig.cropMode = btn.dataset.crop; drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode);
+      }));
 
-      orientToggle.addEventListener('click', () => {
-        prepConfig.orientation = prepConfig.orientation === 'portrait' ? 'landscape' : 'portrait';
-        syncOrientationToggle();
-        syncCanvasDimensions();
-        drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode);
-      });
-
+      orientToggle.addEventListener('click', () => { prepConfig.orientation = prepConfig.orientation === 'portrait' ? 'landscape' : 'portrait'; syncOrientationToggle(); syncCanvasDimensions(); drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode); });
       window.addEventListener('resize', () => {
         if (!screens.crop.classList.contains('hidden')) { syncCanvasDimensions(); drawImageOnCanvas(canvas, getActiveImage(), prepConfig.cropMode); }
         if (!screens.pubCrop.classList.contains('hidden')) { syncPubCanvasDimensions(); drawPubPreview(); }
       });
 
-      document.getElementById('btnProcess').addEventListener('click', () => {
-        downloadStatus.textContent = '';
-        showScreen(screens.loading);
-        setTimeout(() => showScreen(screens.done), 1400);
-      });
-
+      document.getElementById('btnProcess').addEventListener('click', () => { downloadStatus.textContent = ''; showScreen(screens.loading); setTimeout(() => showScreen(screens.done), 1400); });
       document.getElementById('btnDownloadJpg').addEventListener('click', () => {
-        const out = renderExportCanvas();
-        const filename = `${prepConfig.id}_${prepConfig.orientation}_${prepConfig.cropMode}.jpg`;
-        if (out.toBlob) {
-          out.toBlob((blob) => {
-            if (blob) triggerBlobDownload(blob, filename);
-            else triggerBlobDownload(new Blob([canvasToJpegBytes(out, 0.92)], { type: 'image/jpeg' }), filename);
-            downloadStatus.textContent = `JPEG скачан (${filename}, ${prepConfig.profile}).`;
-          }, 'image/jpeg', 0.92);
-        } else {
-          triggerBlobDownload(new Blob([canvasToJpegBytes(out, 0.92)], { type: 'image/jpeg' }), filename);
-          downloadStatus.textContent = `JPEG скачан (${filename}, ${prepConfig.profile}).`;
-        }
+        const out = renderExportCanvas(), filename = `${prepConfig.id}_${prepConfig.orientation}_${prepConfig.cropMode}.jpg`;
+        if (out.toBlob) out.toBlob((blob) => { triggerBlobDownload(blob || new Blob([canvasToJpegBytes(out, 0.92)], { type: 'image/jpeg' }), filename); downloadStatus.textContent = `JPEG скачан (${filename}, ${prepConfig.profile}).`; }, 'image/jpeg', 0.92);
+        else { triggerBlobDownload(new Blob([canvasToJpegBytes(out, 0.92)], { type: 'image/jpeg' }), filename); downloadStatus.textContent = `JPEG скачан (${filename}, ${prepConfig.profile}).`; }
       });
-
       document.getElementById('btnDownloadPdf').addEventListener('click', () => {
-        const out = renderExportCanvas();
-        const filename = `${prepConfig.id}_${prepConfig.orientation}_${prepConfig.cropMode}.pdf`;
-        triggerBlobDownload(buildPdfBlob(out), filename);
-        downloadStatus.textContent = `PDF скачан (${filename}, ${prepConfig.profile}).`;
+        const out = renderExportCanvas(), filename = `${prepConfig.id}_${prepConfig.orientation}_${prepConfig.cropMode}.pdf`;
+        triggerBlobDownload(buildPdfBlob(out), filename); downloadStatus.textContent = `PDF скачан (${filename}, ${prepConfig.profile}).`;
       });
-
       document.getElementById('btnStartOver').addEventListener('click', () => { prepConfig.images = []; prepConfig.activeIndex = 0; showScreen(screens.upload); });
 
       const PUB_CATEGORIES = {
-        music: {
-          title: 'Музыка',
-          items: [{
-            id: 'cover', label: 'Обложка релиза', tip: 'Квадрат 1:1 под стриминги. В бесплатной версии — 1 файл за раз.',
-            maxFiles: 1, limitMessage: 'Ахтунг! Для обложки релиза доступен только 1 файл за раз!',
-            noticeHead: 'Ахтунг! Важные свЕдения, а не сведЕния',
-            noticeFree: 'В бесплатной версии есть возможность только подготовить корректный размер для обложки и выгрузить в нужном расширении; в Pro — больше возможностей.',
-            noticeAvgHead: 'Усреднённые требования для популярных площадок',
-            noticeSpecs: [
-              'Пропорции: 1:1 (квадрат), ориентир от 3000×3000 px без апскейла из мелкого исходника.',
-              'Spotify (справка): 1:1, 640–10000 px по стороне, sRGB, 24-bit; TIFF / PNG / JPG.',
-              'Apple Music (справка): 1:1, RGB, мастер от 3000×3000 px; JPG / PNG.',
-              'Яндекс Музыка: финальные допуски и запреты уточняются у дистрибьютора и в кабинете площадки.'
-            ],
-            primaryExt: 'png', presets: [], defaultPreset: { id: 'cover', label: 'Обложка 1:1', w: 3000, h: 3000, mode: 'single' }
-          }]
-        },
-        marketplaces: {
-          title: 'Маркетплейсы',
-          items: [{
-            id: 'card', label: 'Карточка товара', tip: 'Усреднённый вертикальный формат 3:4 под карточку в ленте и галерею.',
-            maxFiles: 3, limitMessage: 'Ахтунг! Для бесплатной версии не больше 3х файлов за раз!',
-            noticeHead: 'Правила витрины',
-            noticeFree: 'В бесплатной версии — подгон под усреднённый размер карточки 3:4 и выгрузка.',
-            noticeAvgHead: 'Усреднённые требования для популярных площадок',
-            noticeSpecs: ['Базовая пропорция 3:4 для главного кадра и слайдов.', 'Детальные пресеты WB / Ozon / Яндекс Маркета и проверка запретов — в Pro.'],
-            primaryExt: 'png', presets: [], defaultPreset: { id: 'card', label: 'Карточка 3:4', w: 1200, h: 1600, mode: 'single' }
-          }]
-        },
-        social: {
-          title: 'Соцсети',
-          items: [{
-            id: 'feed', label: 'Лента и карусель', tip: 'Базовые форматы ленты, баннера и нарезки карусели без шва.',
-            maxFiles: 3, limitMessage: 'Ахтунг! Для бесплатной версии не больше 3х файлов за раз!',
-            noticeHead: 'Памятка по кропу',
-            noticeFree: 'В бесплатной версии — усреднённые форматы, анти-«мыло» сжатие и нарезка на 3 части.',
-            noticeAvgHead: 'Усреднённые требования для популярных площадок',
-            noticeSpecs: ['Карусель режет один кадр на 3 равных фрагмента без шва.', 'Отдельные плашки по сетям и маски безопасных зон — в Pro.'],
-            primaryExt: 'png',
-            presets: [
-              { id: 'feed', label: 'Лента 4:5', w: 1080, h: 1350, mode: 'single' },
-              { id: 'banner', label: 'Баннер 16:9', w: 1920, h: 1080, mode: 'single' },
-              { id: 'carousel3', label: 'Карусель ×3', w: 3240, h: 1350, mode: 'carousel3' }
-            ],
-            defaultPreset: { id: 'feed', label: 'Лента 4:5', w: 1080, h: 1350, mode: 'single' }
-          }]
-        },
-        extras: {
-          title: 'Ещё штучки',
-          items: [{
-            id: 'og', label: 'Превью ссылки (OG)', tip: '1200×630 px для отображения ссылки в мессенджерах.',
-            maxFiles: 3, limitMessage: 'Ахтунг! Для бесплатной версии не больше 3х файлов за раз!',
-            noticeHead: 'Технические пометки',
-            noticeFree: 'В бесплатной версии — базовый ресайз 1200×630 и выгрузка.',
-            noticeAvgHead: 'Усреднённые требования для популярных площадок',
-            noticeSpecs: ['Рекомендуемый кадр 1200×630 px с контролем веса.', 'Дополнительные пресеты — в Pro.'],
-            primaryExt: 'png', presets: [], defaultPreset: { id: 'og', label: 'OG 1200×630', w: 1200, h: 630, mode: 'single' }
-          }]
-        }
+        music: { title: 'Музыка', items: [{ id: 'cover', label: 'Обложка релиза', tip: 'Квадрат 1:1 под стриминги. 1 файл за раз.', maxFiles: 1, limitMessage: 'Ахтунг! Для обложки релиза доступен только 1 файл за раз!', noticeHead: 'Ахтунг! Важные свЕдения, а не сведЕния', noticeFree: 'В бесплатной версии — только размер и выгрузка; в Pro — больше.', noticeAvgHead: 'Усреднённые требования', noticeSpecs: ['1:1, от 3000×3000 px.', 'Spotify / Apple Music / Яндекс Музыка — сверяйте у дистрибьютора.'], primaryExt: 'png', presets: [], defaultPreset: { id: 'cover', label: 'Обложка 1:1', w: 3000, h: 3000, mode: 'single' } }] },
+        marketplaces: { title: 'Маркетплейсы', items: [{ id: 'card', label: 'Карточка товара', tip: '3:4 под карточку.', maxFiles: 3, limitMessage: 'Ахтунг! Не больше 3х файлов за раз!', noticeHead: 'Правила витрины', noticeFree: 'Подгон под 3:4.', noticeAvgHead: 'Усреднённые требования', noticeSpecs: ['Базовая пропорция 3:4.'], primaryExt: 'png', presets: [], defaultPreset: { id: 'card', label: 'Карточка 3:4', w: 1200, h: 1600, mode: 'single' } }] },
+        social: { title: 'Соцсети', items: [{ id: 'feed', label: 'Лента и карусель', tip: '4:5, 16:9 и нарезка ×3.', maxFiles: 3, limitMessage: 'Ахтунг! Не больше 3х файлов за раз!', noticeHead: 'Памятка по кропу', noticeFree: 'Нарезка на 3 фрагмента без шва.', noticeAvgHead: 'Усреднённые требования', noticeSpecs: ['Карусель ×3.'], primaryExt: 'png', presets: [{ id: 'feed', label: 'Лента 4:5', w: 1080, h: 1350, mode: 'single' }, { id: 'banner', label: 'Баннер 16:9', w: 1920, h: 1080, mode: 'single' }, { id: 'carousel3', label: 'Карусель ×3', w: 3240, h: 1350, mode: 'carousel3' }], defaultPreset: { id: 'feed', label: 'Лента 4:5', w: 1080, h: 1350, mode: 'single' } }] },
+        extras: { title: 'Ещё штучки', items: [{ id: 'og', label: 'Превью ссылки (OG)', tip: '1200×630 px.', maxFiles: 3, limitMessage: 'Ахтунг! Не больше 3х файлов за раз!', noticeHead: 'Пометки', noticeFree: 'Ресайз 1200×630.', noticeAvgHead: 'Усреднённые требования', noticeSpecs: ['1200×630 px.'], primaryExt: 'png', presets: [], defaultPreset: { id: 'og', label: 'OG 1200×630', w: 1200, h: 630, mode: 'single' } }] }
       };
-
       const pubConfig = { category: 'music', item: PUB_CATEGORIES.music.items[0], preset: PUB_CATEGORIES.music.items[0].defaultPreset, cropMode: 'stretch', images: [], activeIndex: 0 };
       const pubFormatsList = document.getElementById('pubFormatsList'), pubCanvas = document.getElementById('pubCanvas'), pubPresetWrap = document.getElementById('pubPresetWrap'), pubFileTabs = document.getElementById('pubFileTabs'), pubNoticeModal = document.getElementById('pubNoticeModal'), pubLimitModal = document.getElementById('pubLimitModal'), pubDownloadStatus = document.getElementById('pubDownloadStatus');
 
       function openPubCategoryList(catKey) {
-        const cat = PUB_CATEGORIES[catKey] || PUB_CATEGORIES.music;
-        pubConfig.category = catKey;
-        document.getElementById('pubFormatsTitle').textContent = cat.title;
-        pubFormatsList.innerHTML = '';
+        const cat = PUB_CATEGORIES[catKey] || PUB_CATEGORIES.music; pubConfig.category = catKey;
+        document.getElementById('pubFormatsTitle').textContent = cat.title; pubFormatsList.innerHTML = '';
         cat.items.forEach((item) => {
           const card = document.createElement('div'); card.className = 'card';
           const top = document.createElement('div'); top.className = 'card-top';
-          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'fmt-btn'; btn.textContent = item.label;
-          btn.addEventListener('click', () => openPubItemUpload(item));
-          const infoBtn = document.createElement('button'); infoBtn.type = 'button'; infoBtn.className = 'info-btn'; infoBtn.textContent = 'i';
-          infoBtn.addEventListener('click', (e) => { e.stopPropagation(); card.classList.toggle('open'); });
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'fmt-btn'; btn.textContent = item.label; btn.addEventListener('click', () => openPubItemUpload(item));
+          const infoBtn = document.createElement('button'); infoBtn.type = 'button'; infoBtn.className = 'info-btn'; infoBtn.textContent = 'i'; infoBtn.addEventListener('click', (e) => { e.stopPropagation(); card.classList.toggle('open'); });
           const tip = document.createElement('div'); tip.className = 'tip'; tip.textContent = item.tip;
           top.append(btn, infoBtn); card.append(top, tip); pubFormatsList.appendChild(card);
         });
         showScreen(screens.pubFormats);
       }
-
       function renderPubPresets() {
-        const item = pubConfig.item;
-        pubPresetWrap.innerHTML = '';
+        const item = pubConfig.item; pubPresetWrap.innerHTML = '';
         if (!item.presets.length) { pubPresetWrap.classList.add('hidden'); return; }
         pubPresetWrap.classList.remove('hidden');
         item.presets.forEach((preset) => {
-          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'preset-btn' + (pubConfig.preset.id === preset.id ? ' active' : '');
-          btn.textContent = preset.label;
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'preset-btn' + (pubConfig.preset.id === preset.id ? ' active' : ''); btn.textContent = preset.label;
           btn.addEventListener('click', () => { pubConfig.preset = preset; renderPubPresets(); syncPubCanvasDimensions(); drawPubPreview(); });
           pubPresetWrap.appendChild(btn);
         });
       }
-
       function openPubItemUpload(item) {
         pubConfig.item = item; pubConfig.preset = item.defaultPreset; pubConfig.images = []; pubConfig.activeIndex = 0;
-        document.getElementById('pubTitle').textContent = item.label;
-        document.getElementById('pubNoticeHead').textContent = item.noticeHead;
+        document.getElementById('pubTitle').textContent = item.label; document.getElementById('pubNoticeHead').textContent = item.noticeHead;
         document.getElementById('pubLimitHint').textContent = item.maxFiles === 1 ? 'JPG, PNG или WebP · 1 файл за раз' : 'JPG, PNG или WebP · до 3 файлов за раз';
         document.getElementById('pubCropTitle').textContent = `Как разместить — ${item.label}?`;
-        renderPubPresets();
-        showScreen(screens.pubUpload);
+        renderPubPresets(); showScreen(screens.pubUpload);
       }
-
       function syncPubCanvasDimensions() {
         const { w, h } = pubConfig.preset, ratio = w / h, stage = pubCanvas.parentElement;
         const availW = stage && stage.clientWidth > 40 ? stage.clientWidth - 8 : 560, availH = stage && stage.clientHeight > 40 ? stage.clientHeight - 8 : 340;
-        let boxW = availW, boxH = availH;
-        if (boxW / boxH > ratio) boxW = Math.max(80, Math.round(boxH * ratio)); else boxH = Math.max(80, Math.round(boxW / ratio));
+        let boxW = availW, boxH = availH; if (boxW / boxH > ratio) boxW = Math.max(80, Math.round(boxH * ratio)); else boxH = Math.max(80, Math.round(boxW / ratio));
         pubCanvas.width = boxW; pubCanvas.height = boxH;
       }
-
       function getPubActiveImage() { return pubConfig.images[pubConfig.activeIndex]?.img || null; }
-
       function renderPubFileTabs() {
         pubFileTabs.innerHTML = '';
         if (pubConfig.images.length <= 1) return;
         pubConfig.images.forEach((item, idx) => {
-          const tab = document.createElement('button'); tab.type = 'button'; tab.className = 'file-tab' + (idx === pubConfig.activeIndex ? ' active' : '');
-          tab.textContent = `${idx + 1}. ${item.name}`;
+          const tab = document.createElement('button'); tab.type = 'button'; tab.className = 'file-tab' + (idx === pubConfig.activeIndex ? ' active' : ''); tab.textContent = `${idx + 1}. ${item.name}`;
           tab.addEventListener('click', () => { pubConfig.activeIndex = idx; renderPubFileTabs(); drawPubPreview(); });
           pubFileTabs.appendChild(tab);
         });
       }
-
       function drawPubPreview() {
         drawImageOnCanvas(pubCanvas, getPubActiveImage(), pubConfig.cropMode);
         if (pubConfig.preset.mode === 'carousel3') {
           const c = pubCanvas.getContext('2d'); c.save(); c.strokeStyle = '#ff1e2d'; c.setLineDash([7, 5]); c.lineWidth = 2;
-          const third = pubCanvas.width / 3;
-          for (let i = 1; i < 3; i++) { c.beginPath(); c.moveTo(third * i, 0); c.lineTo(third * i, pubCanvas.height); c.stroke(); }
-          c.restore();
+          const third = pubCanvas.width / 3; for (let i = 1; i < 3; i++) { c.beginPath(); c.moveTo(third * i, 0); c.lineTo(third * i, pubCanvas.height); c.stroke(); } c.restore();
         }
       }
-
       function buildPubExportCanvas() {
-        const { w, h } = pubConfig.preset, maxSide = pubConfig.category === 'music' ? 3000 : 1600, ratio = w / h;
-        const out = document.createElement('canvas');
-        if (ratio >= 1) { out.width = maxSide; out.height = Math.max(200, Math.round(maxSide / ratio)); }
-        else { out.height = maxSide; out.width = Math.max(200, Math.round(maxSide * ratio)); }
-        drawImageOnCanvas(out, getPubActiveImage(), pubConfig.cropMode);
-        return out;
+        const { w, h } = pubConfig.preset, maxSide = pubConfig.category === 'music' ? 3000 : 1600, ratio = w / h, out = document.createElement('canvas');
+        if (ratio >= 1) { out.width = maxSide; out.height = Math.max(200, Math.round(maxSide / ratio)); } else { out.height = maxSide; out.width = Math.max(200, Math.round(maxSide * ratio)); }
+        drawImageOnCanvas(out, getPubActiveImage(), pubConfig.cropMode); return out;
       }
-
       document.querySelectorAll('[data-pub-cat]').forEach((btn) => btn.addEventListener('click', () => openPubCategoryList(btn.dataset.pubCat)));
       document.getElementById('btnBackToPublishMenu').addEventListener('click', () => showScreen(screens.publish));
       document.getElementById('btnBackToPubFormats').addEventListener('click', () => openPubCategoryList(pubConfig.category));
       document.getElementById('btnBackToPubUpload').addEventListener('click', () => showScreen(screens.pubUpload));
-
       document.getElementById('btnOpenPubNotice').addEventListener('click', () => {
-        const item = pubConfig.item;
-        document.getElementById('pubNoticeTitle').textContent = item.noticeHead;
-        document.getElementById('pubNoticeFree').textContent = item.noticeFree;
-        document.getElementById('pubNoticeAvgHead').textContent = item.noticeAvgHead;
-        document.getElementById('pubNoticeList').innerHTML = item.noticeSpecs.map((t) => `<li>${t}</li>`).join('');
+        const item = pubConfig.item; document.getElementById('pubNoticeTitle').textContent = item.noticeHead; document.getElementById('pubNoticeFree').textContent = item.noticeFree;
+        document.getElementById('pubNoticeAvgHead').textContent = item.noticeAvgHead; document.getElementById('pubNoticeList').innerHTML = item.noticeSpecs.map((t) => `<li>${t}</li>`).join('');
         pubNoticeModal.classList.remove('hidden');
       });
       document.getElementById('btnClosePubNotice').addEventListener('click', () => pubNoticeModal.classList.add('hidden'));
       pubNoticeModal.addEventListener('click', (e) => { if (e.target === pubNoticeModal) pubNoticeModal.classList.add('hidden'); });
       document.getElementById('btnClosePubLimit').addEventListener('click', () => pubLimitModal.classList.add('hidden'));
       pubLimitModal.addEventListener('click', (e) => { if (e.target === pubLimitModal) pubLimitModal.classList.add('hidden'); });
-
       document.getElementById('pubPhotoInput').addEventListener('change', (e) => {
-        const rawFiles = Array.from(e.target.files || []);
-        e.target.value = '';
-        if (!rawFiles.length) return;
+        const rawFiles = Array.from(e.target.files || []); e.target.value = ''; if (!rawFiles.length) return;
         const item = pubConfig.item, overLimit = rawFiles.length > item.maxFiles, files = overLimit ? rawFiles.slice(0, item.maxFiles) : rawFiles;
         if (overLimit) document.getElementById('pubLimitText').textContent = item.limitMessage;
         Promise.all(files.map((file) => new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => { const img = new Image(); img.onload = () => resolve({ name: file.name, img }); img.src = reader.result; };
-          reader.readAsDataURL(file);
-        }))).then((loaded) => {
-          pubConfig.images = loaded; pubConfig.activeIndex = 0; renderPubFileTabs(); showScreen(screens.pubCrop);
-          if (overLimit) pubLimitModal.classList.remove('hidden');
-        });
+          const reader = new FileReader(); reader.onload = () => { const img = new Image(); img.onload = () => resolve({ name: file.name, img }); img.src = reader.result; }; reader.readAsDataURL(file);
+        }))).then((loaded) => { pubConfig.images = loaded; pubConfig.activeIndex = 0; renderPubFileTabs(); showScreen(screens.pubCrop); if (overLimit) pubLimitModal.classList.remove('hidden'); });
       });
-
-      document.querySelectorAll('.pub-crop-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.pub-crop-btn').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active'); pubConfig.cropMode = btn.dataset.crop; drawPubPreview();
-        });
-      });
-
-      document.getElementById('btnPubProcess').addEventListener('click', () => {
-        pubDownloadStatus.textContent = '';
-        document.getElementById('btnPubDownloadPrimary').textContent = (pubConfig.item.primaryExt || 'PNG').toUpperCase();
-        showScreen(screens.pubDone);
-      });
-
+      document.querySelectorAll('.pub-crop-btn').forEach((btn) => btn.addEventListener('click', () => {
+        document.querySelectorAll('.pub-crop-btn').forEach((b) => b.classList.remove('active')); btn.classList.add('active'); pubConfig.cropMode = btn.dataset.crop; drawPubPreview();
+      }));
+      document.getElementById('btnPubProcess').addEventListener('click', () => { pubDownloadStatus.textContent = ''; document.getElementById('btnPubDownloadPrimary').textContent = (pubConfig.item.primaryExt || 'PNG').toUpperCase(); showScreen(screens.pubDone); });
       document.getElementById('btnPubDownloadPrimary').addEventListener('click', () => {
         const out = buildPubExportCanvas(), filename = `${pubConfig.category}_${pubConfig.preset.id}_${pubConfig.cropMode}.png`;
         out.toBlob((blob) => { if (blob) triggerBlobDownload(blob, filename); pubDownloadStatus.textContent = `PNG скачан (${filename}).`; }, 'image/png');
       });
-
       document.getElementById('btnPubDownloadJpg').addEventListener('click', () => {
         const out = buildPubExportCanvas();
         if (pubConfig.preset.mode === 'carousel3') {
@@ -1488,14 +1216,11 @@
             part.getContext('2d').drawImage(out, i * sliceW, 0, sliceW, out.height, 0, 0, sliceW, out.height);
             triggerBlobDownload(new Blob([canvasToJpegBytes(part, 0.88)], { type: 'image/jpeg' }), `carousel_${i + 1}_of_3.jpg`);
           }
-          pubDownloadStatus.textContent = 'Скачаны 3 фрагмента карусели без шва (JPEG).';
-          return;
+          pubDownloadStatus.textContent = 'Скачаны 3 фрагмента карусели без шва (JPEG).'; return;
         }
         const filename = `${pubConfig.category}_${pubConfig.preset.id}_${pubConfig.cropMode}.jpg`;
-        triggerBlobDownload(new Blob([canvasToJpegBytes(out, 0.88)], { type: 'image/jpeg' }), filename);
-        pubDownloadStatus.textContent = `JPEG скачан (${filename}).`;
+        triggerBlobDownload(new Blob([canvasToJpegBytes(out, 0.88)], { type: 'image/jpeg' }), filename); pubDownloadStatus.textContent = `JPEG скачан (${filename}).`;
       });
-
       document.getElementById('btnPubStartOver').addEventListener('click', () => { pubConfig.images = []; pubConfig.activeIndex = 0; showScreen(screens.pubUpload); });
     })();
   </script>
